@@ -6,27 +6,42 @@ Status: placeholder. Firmware and case are still to be built.
 
 ## What it does
 
-A configurable interval countdown timer, set up and run from the touch screen.
+A clock that doubles as a configurable interval countdown timer, run from the touch screen.
 
-- **Total duration**: how long the whole workout lasts, for example 30 minutes.
-- **Activity**: length of each activity period, for example 1 minute.
-- **Rest**: length of each rest between activities, for example 20 seconds.
-- **Step through**: set each value on screen, then press the green play button to start the countdown.
-- **Buzzer**: sounds at the start of each activity period.
-- **Memories**: two saved setups that can be stored and recalled, kept after power-off.
+### Clock mode
+
+When no timer is in use, the screen shows the current time as `HH:mm.ss`.
+
+### Timer settings
+
+- **Duration**: how long the whole workout lasts, for example 30 minutes.
+- **Interval**: length of each activity period, for example 1 minute.
+- **Rest**: length of each rest between intervals, for example 20 seconds.
+
+### Running a timer
+
+1. Tap the grey cog in the bottom right.
+2. Pick one of the two saved timers, or start a new one.
+3. For a new timer, step through duration, interval and rest. Saving it to one of the two memories is optional.
+4. Press the green play button to start the countdown.
+
+The buzzer sounds at the start of each interval. Saved timers are kept after power-off.
 
 ## Screen
 
-- Current time of day, small, top left.
-- Countdown timer, top right.
-- Green play button to start.
+| Position | Clock mode | Timer mode |
+|---|---|---|
+| Main area | Current time, `HH:mm.ss` | Countdown and settings |
+| Top left | Hidden | Current time, small |
+| Top right | | Countdown timer |
+| Bottom right | Grey cog | Grey cog |
 
 ## Hardware
 
 | Qty | Part | Notes |
 |---|---|---|
 | 1 | ESP32 Cheap Yellow Display | ESP32 with a built-in TFT touch screen |
-| 1 | Buzzer | Signals the start of each activity |
+| 1 | Buzzer | Signals the start of each interval |
 | 1 | USB cable | Data-capable for flashing |
 | 1 | USB power supply | |
 | 1 | 3D-printed box | Dimensions to follow |
