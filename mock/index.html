@@ -204,7 +204,7 @@ function sevenSeg(text, height, on = '--led') {
   };
   let x = 0, out = '';
   for (const ch of text) {
-    if (ch === ' ') { x += W / 2; continue; }
+    if (ch === ' ') { x += W / 2 + GAP + W / 2; continue; }
     if (ch === '/') {
       out += `<polygon points="${dia(x + 4, bot, x + 26, top)}" fill="var(${on})"/>`;
       x += 30 + GAP;
@@ -296,9 +296,9 @@ function render() {
       <button class="play" data-act="play" aria-label="Start">${PLAY}</button>
       <div class="saves">
         <button data-act="edit">Edit</button>
+        ${slot !== null ? `<button class="clear" data-act="clear">Clear</button>` : ''}
         <span class="label">Save</span>
         ${mem.map((_, i) => `<button class="m${saved === i ? ' saved' : ''}" data-save="${i}">M${i + 1}</button>`).join('')}
-        ${slot !== null ? `<button class="clear" data-act="clear">Clear</button>` : ''}
       </div>`;
   } else if (mode === 'run') {
     h += `<div class="run"><div class="phase" id="phase"></div><div class="left" id="left"></div><div class="round" id="round"></div></div>`;
