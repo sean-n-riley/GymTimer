@@ -1,42 +1,169 @@
 # GymTimer
 
-A gym timer display built on an ESP32 "Cheap Yellow Display" (CYD), in a 3D-printed box.
+**A bedside-clock style interval timer for the gym, built on a 3.5" ESP32 Cheap Yellow Display.**
 
-Status: placeholder. Firmware and case are still to be built.
+GymTimer sits on the wall or a shelf as a big red digital clock. Tap the cog, pick a workout, press play, and it counts you through every work and rest period with a buzzer to call the start of each round.
 
-## What it does
+<p align="center">
+  <img src="docs/screenshots/01-clock.png" alt="Clock screen" width="480">
+</p>
 
-A clock that doubles as a configurable interval countdown timer, run from the touch screen.
+> **Status:** design stage. The screen design lives in a browser mock (`mock/index.html`). Firmware and the 3D-printed box come next.
 
-### Clock mode
+## Contents
 
-When no timer is in use, the screen shows the current time as `HH:mm.ss`.
+- [At a glance](#at-a-glance)
+- [Screens](#screens)
+- [How a workout runs](#how-a-workout-runs)
+- [Memories and the last timer](#memories-and-the-last-timer)
+- [Look and feel](#look-and-feel)
+- [Trying the mock](#trying-the-mock)
+- [Hardware](#hardware)
+- [Repository layout](#repository-layout)
 
-### Timer settings
+## At a glance
 
-- **Duration**: how long the whole workout lasts, for example 30 minutes.
-- **Interval**: length of each activity period, for example 1 minute.
-- **Rest**: length of each rest between intervals, for example 20 seconds.
+- **Clock first.** When no workout is running, the whole screen is a red seven-segment clock showing `HH:mm.ss`, with the day and date above it.
+- **Interval timer.** Set a total duration, a work interval and a rest period. GymTimer works out the rounds and counts down each one.
+- **Touch control.** Everything is set from the touch screen with large buttons that work with sweaty fingers.
+- **Three memories.** Save your favourite workouts to M1, M2 or M3 and recall them in two taps.
+- **Last timer.** The most recent unsaved workout is remembered, so you can repeat it without setting it up again.
+- **Buzzer.** Two short blasts and one long blast call the start of every work interval.
+- **Pause and stop.** Pause for a break and carry on where you left off, or stop and go back to the clock.
 
-### Running a timer
+## Screens
 
-1. Tap the grey cog in the bottom right.
-2. Pick one of the three saved timers, the last timer, or start a new one. The last timer is the most recent timer started without being saved to a memory.
-3. For a new timer, step through duration, interval and rest. Saving it to one of the three memories is optional.
-4. Press the green play button to start the countdown.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/01-clock.png" alt="Clock" width="360"><br>
+      <b>Clock</b><br>
+      <sub>The resting screen. Big red <code>HH:mm.ss</code> with the day and date. The grey cog opens the menu.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/02-menu.png" alt="Menu" width="360"><br>
+      <b>Menu</b><br>
+      <sub>Three memories, the last timer and New timer. Each entry shows its duration, interval and rest. Empty slots are greyed out.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/03-setup.png" alt="Setting up a timer" width="360"><br>
+      <b>Set up</b><br>
+      <sub>Three steps: duration, interval and rest. Tap or hold <b>−</b> and <b>+</b> to change the value, then Next.</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/04-summary.png" alt="Summary" width="360"><br>
+      <b>Summary</b><br>
+      <sub>Review the workout and the number of rounds, save it to a memory, edit it, clear the memory, or press play.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/05-work.png" alt="Work interval" width="360"><br>
+      <b>Work</b><br>
+      <sub>The work countdown in red, with the round number. Total time left is in green at the top right.</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/06-rest.png" alt="Rest period" width="360"><br>
+      <b>Rest</b><br>
+      <sub>The rest countdown in green. The buzzer starts the next round as it reaches zero.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/07-paused.png" alt="Paused" width="360"><br>
+      <b>Paused</b><br>
+      <sub>Everything stops. The pause button turns into play to carry on. Stop ends the workout.</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/08-done.png" alt="Done" width="360"><br>
+      <b>Done</b><br>
+      <sub>Shown for five seconds when the workout ends, then back to the clock. Tap to return sooner.</sub>
+    </td>
+  </tr>
+</table>
 
-When the timer has a rest period, the buzzer signals the start of each interval with two short blasts, then one long blast three times the length of a short one. The interval starts with the long blast.
+## How a workout runs
 
-Saved timers are kept after power-off.
+### Setting up
 
-## Screen
+1. Tap the **cog** on the clock screen.
+2. Choose a **memory**, the **last timer**, or **New timer**.
+3. For a new timer, step through the three settings:
 
-| Position | Clock mode | Timer mode |
-|---|---|---|
-| Main area | Current time, `HH:mm.ss` | Countdown and settings |
-| Top left | Hidden | Current time, small |
-| Top right | | Countdown timer |
-| Bottom right | Grey cog | Grey cog |
+   | Setting | What it is | Range | Step |
+   |---|---|---|---|
+   | Duration | Length of the whole workout | 1 to 99 minutes | 1 minute |
+   | Interval | Length of each work period | 5 seconds to 10 minutes | 5 seconds |
+   | Rest | Length of each rest between work periods | 0 to 5 minutes | 5 seconds |
+
+   Hold **−** or **+** to change the value quickly.
+4. Check the **summary**. It shows the settings and the number of rounds the duration allows.
+5. Press the green **play** button.
+
+### Counting down
+
+Each round is one work interval followed by one rest. For example, 30 minutes of 1:00 work and 0:20 rest gives 23 rounds. The workout always stops at the set duration, so the last round may be cut short.
+
+While the timer runs, the screen shows:
+
+| Where | What |
+|---|---|
+| Centre | Time left in the current period: **red** during work, **green** during rest |
+| Above the countdown | `WORK` or `REST` (or `PAUSED`) |
+| Below the countdown | The current round and the total, for example `Round 3/23` |
+| Top left | The time of day |
+| Top centre | The day and date |
+| Top right | Total time left in the workout, in green |
+| Bottom right | Pause and stop buttons |
+
+### The buzzer
+
+When the workout has a rest period, the buzzer calls the start of every work interval with **two short blasts and one long blast** three times as long. The short blasts come in the last two seconds of the rest, and the work interval starts on the long blast. The first interval starts with the long blast when you press play.
+
+### Pause and stop
+
+- **Pause** freezes the countdown and shows `PAUSED`. Press play to carry on from the same point.
+- **Stop** ends the workout and goes straight back to the clock.
+
+## Memories and the last timer
+
+- **Memories M1, M2 and M3.** On the summary screen, tap M1, M2 or M3 to save the current workout there. The button of the memory in use is highlighted in green.
+- **Clear.** When a workout was opened from a memory, the red **Clear** button next to Edit deletes that memory.
+- **Last timer.** Every time you start a workout that is not from a memory, it becomes the last timer. It appears under Memory 3 in the menu, ready to run again.
+- Memories and the last timer are kept after power-off.
+
+Until a workout is chosen, the green total in the top right shows `00:00`.
+
+## Look and feel
+
+The display is styled after an old digital bedside clock.
+
+| Element | Style |
+|---|---|
+| Time, countdowns, settings and round numbers | Seven-segment digits, only the lit segments drawn |
+| Clock and work countdown | Red |
+| Rest countdown and total time left | Bright green |
+| Day, date and labels | Plain white or grey text |
+| Summary values | Right-aligned so the digits line up (`000:00` for duration, `00:00` for interval and rest) |
+| Buttons | Dark grey; stop, pause and play in muted red, amber and green while running |
+
+## Trying the mock
+
+The mock is a single HTML file with no dependencies that behaves like the real screen at 480x320.
+
+- **Online:** https://raw.githack.com/sean-n-riley/GymTimer/main/mock/index.html
+- **Locally:** open `mock/index.html` in any browser.
+
+The controls above the screen let you:
+
+- scale the screen up
+- speed time up (10x or 60x) to watch a whole workout quickly
+- turn the buzzer sound on or off
+- clear the saved memories
+
+Memories are stored in the browser, so they survive a page reload.
 
 ## Hardware
 
@@ -48,9 +175,11 @@ Saved timers are kept after power-off.
 | 1 | USB power supply | |
 | 1 | 3D-printed box | Dimensions to follow |
 
-## Layout
+## Repository layout
 
-- `mock/`: browser mock of the screen, open `mock/index.html`
-- `firmware/`: PlatformIO project
-- `case/`: 3D-printed box
-- `docs/`: photos and notes
+| Path | Contents |
+|---|---|
+| `mock/` | Browser mock of the screen |
+| `docs/screenshots/` | Screenshots used in this README |
+| `firmware/` | PlatformIO project (to come) |
+| `case/` | 3D-printed box (to come) |
