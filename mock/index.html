@@ -18,6 +18,8 @@
     --stop: #d9342b;
     --led: #ff2414;
     --led-off: #1c0403;
+    --green-led: #39ff14;
+    --green-led-off: #062a02;
   }
   * { box-sizing: border-box; }
   body {
@@ -71,7 +73,7 @@
     display: flex; justify-content: space-between; align-items: center;
     padding: 0 10px; font-size: 20px;
   }
-  .top .count { font-size: 26px; font-weight: bold; }
+  .top .count { display: flex; align-items: center; }
   .cog {
     position: absolute; right: 6px; bottom: 6px; width: 52px; height: 52px;
     padding: 5px; background: none;
@@ -82,7 +84,8 @@
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
   }
-  .bigclock svg { height: 120px; filter: drop-shadow(0 0 4px rgba(255, 30, 20, .6)); }
+  .bigclock svg { filter: drop-shadow(0 0 4px rgba(255, 30, 20, .6)); }
+  .top .count svg { display: block; filter: drop-shadow(0 0 2px rgba(57, 255, 20, .6)); }
 
   .menu { position: absolute; left: 16px; right: 72px; top: 50px; display: flex; flex-direction: column; gap: 10px; font-size: 20px; }
   .menu button { height: 52px; text-align: left; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; }
@@ -164,7 +167,7 @@ const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
 
 const SEGS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
-function sevenSeg(text) {
+function sevenSeg(text, height, on = '--led', off = '--led-off') {
   const H = 120, W = 56, T = 12, G = 2, GAP = 8, SEP = 24, h = T / 2;
   const hor = (x1, x2, y) => `${x1},${y} ${x1 + h},${y - h} ${x2 - h},${y - h} ${x2},${y} ${x2 - h},${y + h} ${x1 + h},${y + h}`;
   const ver = (x, y1, y2) => `${x},${y1} ${x + h},${y1 + h} ${x + h},${y2 - h} ${x},${y2} ${x - h},${y2 - h} ${x - h},${y1 + h}`;
@@ -179,18 +182,18 @@ function sevenSeg(text) {
     if (ch === ':' || ch === '.') {
       const cx = x + (SEP - T) / 2;
       const dots = ch === ':' ? [H * 0.3, H * 0.7] : [H - T];
-      for (const y of dots) out += `<rect x="${cx}" y="${ch === ':' ? y - h : y}" width="${T}" height="${T}" fill="var(--led)"/>`;
+      for (const y of dots) out += `<rect x="${cx}" y="${ch === ':' ? y - h : y}" width="${T}" height="${T}" fill="var(${on})"/>`;
       x += SEP + GAP;
       continue;
     }
-    const on = SEGS[ch] || '';
+    const lit = SEGS[ch] || '';
     out += `<g transform="translate(${x} 0)">`;
-    for (const k of 'abcdefg') out += `<polygon points="${shape[k]}" fill="var(${on.includes(k) ? '--led' : '--led-off'})"/>`;
+    for (const k of 'abcdefg') out += `<polygon points="${shape[k]}" fill="var(${lit.includes(k) ? on : off})"/>`;
     out += `</g>`;
     x += W + GAP;
   }
   const w = x - GAP;
-  return `<svg viewBox="0 0 ${w} ${H}" style="width:${w}px">${out}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${H}" style="width:${w * height / H}px;height:${height}px">${out}</svg>`;
 }
 
 const rounds = c => Math.ceil(c.duration / (c.interval + c.rest));
@@ -276,10 +279,14 @@ function update() {
   const now = new Date(), el = id => document.getElementById(id);
   if (el('bigclock') && el('bigclock').dataset.t !== hhmmss(now)) {
     el('bigclock').dataset.t = hhmmss(now);
-    el('bigclock').innerHTML = sevenSeg(hhmmss(now));
+    el('bigclock').innerHTML = sevenSeg(hhmmss(now), 120);
   }
   if (el('tclock')) el('tclock').textContent = hhmm(now);
-  if (el('tcount')) el('tcount').textContent = mmss(run ? run.cfg.duration - run.t : cfg.duration);
+  const count = mmss(run ? run.cfg.duration - run.t : cfg.duration);
+  if (el('tcount') && el('tcount').dataset.t !== count) {
+    el('tcount').dataset.t = count;
+    el('tcount').innerHTML = sevenSeg(count, 24, '--green-led', '--green-led-off');
+  }
   if (mode === 'run') {
     const p = phase();
     el('phase').textContent = p.work ? 'WORK' : 'REST';
