@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymTimer mock</title>
+<style>
+  :root {
+    --bg: #000;
+    --fg: #f2f2f2;
+    --dim: #8a8a8a;
+    --cog: #808080;
+    --work: #2ecc40;
+    --rest: #ffb300;
+    --play: #22b14c;
+    --btn: #2a2a2a;
+    --btn-fg: #f2f2f2;
+    --stop: #d9342b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
+    background: #d8d8d8;
+    font-family: system-ui, sans-serif;
+    color: #222;
+  }
+  .controls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .controls label { display: flex; gap: 6px; align-items: center; }
+  .stage { display: flex; justify-content: center; align-items: flex-start; }
+  .device {
+    padding: 14px 14px 14px 30px;
+    background: #f5c518;
+    border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    transform-origin: top center;
+  }
+  #screen {
+    position: relative;
+    width: 480px;
+    height: 320px;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+    user-select: none;
+    font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  #screen.flash { box-shadow: inset 0 0 0 6px var(--fg); }
+  button {
+    font: inherit;
+    color: var(--btn-fg);
+    background: var(--btn);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled { color: #555; cursor: default; }
+  button:active:not(:disabled) { filter: brightness(1.4); }
+
+  .top {
+    position: absolute; left: 0; right: 0; top: 0; height: 36px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 10px; font-size: 20px;
+  }
+  .top .count { font-size: 26px; font-weight: bold; }
+  .cog {
+    position: absolute; right: 6px; bottom: 6px; width: 52px; height: 52px;
+    padding: 5px; background: none;
+  }
+  .cog svg { width: 100%; height: 100%; display: block; }
+
+  .bigclock {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 84px; font-weight: bold; letter-spacing: -2px;
+  }
+
+  .menu { position: absolute; left: 16px; right: 72px; top: 50px; display: flex; flex-direction: column; gap: 10px; font-size: 20px; }
+  .menu button { height: 52px; text-align: left; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; }
+  .menu .sub { color: var(--dim); font-size: 16px; }
+  .menu .stop { background: var(--stop); }
+
+  .edit { position: absolute; left: 0; right: 0; top: 50px; text-align: center; }
+  .edit .label { font-size: 24px; color: var(--dim); }
+  .edit .row { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 26px; }
+  .edit .row button { width: 80px; height: 80px; font-size: 44px; font-weight: bold; }
+  .edit .value { width: 210px; font-size: 64px; font-weight: bold; }
+  .nav { position: absolute; bottom: 8px; height: 50px; padding: 0 24px; font-size: 20px; }
+  .nav.back { left: 10px; }
+  .nav.next { right: 74px; }
+
+  .ready { position: absolute; left: 18px; top: 54px; font-size: 22px; line-height: 1.6; }
+  .ready b { display: inline-block; width: 130px; color: var(--dim); font-weight: normal; }
+  .play {
+    position: absolute; right: 40px; top: 64px; width: 140px; height: 140px;
+    border-radius: 50%; background: var(--play); padding: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .play svg { width: 70px; height: 70px; margin-left: 12px; }
+  .saves { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 8px; }
+  .saves button { height: 50px; padding: 0 16px; font-size: 18px; }
+
+  .run { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
+  .run .phase { font-size: 36px; font-weight: bold; letter-spacing: 2px; }
+  .run .left { font-size: 130px; font-weight: bold; line-height: 1.05; }
+  .run .round { font-size: 22px; color: var(--dim); }
+  .work { color: var(--work); }
+  .rest { color: var(--rest); }
+
+  .done { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .done .big { font-size: 72px; font-weight: bold; color: var(--work); }
+  .done .sub { color: var(--dim); font-size: 22px; }
+</style>
+</head>
+<body>
+  <div class="controls">
+    <label>Scale
+      <select id="scale"><option>1</option><option selected>1.5</option><option>2</option></select>
+    </label>
+    <label>Speed
+      <select id="speed"><option value="1">1x</option><option value="10">10x</option><option value="60">60x</option></select>
+    </label>
+    <label><input type="checkbox" id="sound" checked> Buzzer sound</label>
+    <button id="clearmem" style="color:#222;background:#eee;padding:4px 10px">Clear memories</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="device" id="device"><div id="screen"></div></div>
+  </div>
+
+<script>
+const $ = s => document.querySelector(s);
+const screen = $('#screen');
+const pad = n => String(n).padStart(2, '0');
+const mmss = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const hhmmss = d => `${hhmm(d)}.${pad(d.getSeconds())}`;
+
+const SHORT_MS = 200, LONG_MS = SHORT_MS * 3;
+const FIELDS = [
+  { key: 'duration', label: 'Duration', step: 60, min: 60, max: 99 * 60 },
+  { key: 'interval', label: 'Interval', step: 5, min: 5, max: 10 * 60 },
+  { key: 'rest', label: 'Rest', step: 5, min: 0, max: 5 * 60 },
+];
+const MEM_KEY = 'gymtimer.memories';
+
+let mode = 'clock';
+let cfg = { duration: 30 * 60, interval: 60, rest: 20 };
+let step = 0;
+let run = null;
+let speed = 1;
+let saved = -1;
+let mem = JSON.parse(localStorage.getItem(MEM_KEY) || '[null,null]');
+
+const COG = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--cog)" stroke-width="3" stroke-dasharray="3.73 3.73"/><circle cx="12" cy="12" r="7.5" fill="var(--cog)"/><circle cx="12" cy="12" r="3" fill="var(--bg)"/></svg>`;
+const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
+
+const rounds = c => Math.ceil(c.duration / (c.interval + c.rest));
+const summary = c => `${mmss(c.duration)} · ${mmss(c.interval)}/${mmss(c.rest)}`;
+
+function phase() {
+  const c = run.cfg, cyc = c.interval + c.rest, k = Math.floor(run.t / cyc), r = run.t - k * cyc;
+  const work = r < c.interval;
+  const left = Math.min(work ? c.interval - r : cyc - r, c.duration - run.t);
+  return { work, left, round: k + 1, rounds: rounds(c) };
+}
+
+let audio;
+function beep(ms) {
+  screen.classList.add('flash');
+  setTimeout(() => screen.classList.remove('flash'), ms);
+  if (!$('#sound').checked) return;
+  audio = audio || new AudioContext();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'square';
+  o.frequency.value = 2400;
+  g.gain.setValueAtTime(0.08, t);
+  g.gain.setValueAtTime(0, t + ms / 1000);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + ms / 1000 + 0.02);
+}
+
+function checkBeeps(prev, cur) {
+  const c = run.cfg;
+  if (!c.rest) return;
+  const cyc = c.interval + c.rest, b = (Math.floor(prev / cyc) + 1) * cyc;
+  if (b >= c.duration) return;
+  for (const [at, ms] of [[b - 2, SHORT_MS], [b - 1, SHORT_MS], [b, LONG_MS]])
+    if (prev < at && at <= cur) beep(ms);
+}
+
+function go(m) { mode = m; saved = -1; render(); }
+
+function render() {
+  let h = '';
+  if (mode !== 'clock') h += `<div class="top"><span id="tclock"></span><span class="count" id="tcount"></span></div>`;
+
+  if (mode === 'clock') {
+    h += `<div class="bigclock" id="bigclock"></div>`;
+  } else if (mode === 'menu') {
+    h += `<div class="menu">`;
+    mem.forEach((m, i) => {
+      h += `<button data-mem="${i}" ${m ? '' : 'disabled'}><span>Memory ${i + 1}</span><span class="sub">${m ? summary(m) : 'empty'}</span></button>`;
+    });
+    h += `<button data-act="new"><span>New timer</span></button>`;
+    if (run) h += `<button class="stop" data-act="stop"><span>Stop timer</span></button>`;
+    h += `</div>`;
+  } else if (mode === 'edit') {
+    const f = FIELDS[step];
+    h += `<div class="edit"><div class="label">${f.label} <span style="font-size:17px">${step + 1}/${FIELDS.length}</span></div>
+      <div class="row"><button data-adj="-1">−</button><div class="value" id="value">${mmss(cfg[f.key])}</div><button data-adj="1">+</button></div></div>
+      <button class="nav back" data-act="back">Back</button>
+      <button class="nav next" data-act="next">Next</button>`;
+  } else if (mode === 'ready') {
+    h += `<div class="ready">
+      <div><b>Duration</b>${mmss(cfg.duration)}</div>
+      <div><b>Interval</b>${mmss(cfg.interval)}</div>
+      <div><b>Rest</b>${mmss(cfg.rest)}</div>
+      <div><b>Rounds</b>${rounds(cfg)}</div></div>
+      <button class="play" data-act="play" aria-label="Start">${PLAY}</button>
+      <div class="saves">
+        <button data-act="edit">Edit</button>
+        ${mem.map((_, i) => `<button data-save="${i}">${saved === i ? 'Saved' : 'Save'} M${i + 1}</button>`).join('')}
+      </div>`;
+  } else if (mode === 'run') {
+    h += `<div class="run"><div class="phase" id="phase"></div><div class="left" id="left"></div><div class="round" id="round"></div></div>`;
+  } else if (mode === 'done') {
+    h += `<div class="done"><div class="big">Done</div><div class="sub">${summary(run.cfg)}</div></div>`;
+  }
+
+  h += `<button class="cog" data-act="cog" aria-label="Settings">${COG}</button>`;
+  screen.innerHTML = h;
+  update();
+}
+
+function update() {
+  const now = new Date(), el = id => document.getElementById(id);
+  if (el('bigclock')) el('bigclock').textContent = hhmmss(now);
+  if (el('tclock')) el('tclock').textContent = hhmm(now);
+  if (el('tcount')) el('tcount').textContent = mmss(run ? run.cfg.duration - run.t : cfg.duration);
+  if (mode === 'run') {
+    const p = phase();
+    el('phase').textContent = p.work ? 'WORK' : 'REST';
+    el('phase').className = 'phase ' + (p.work ? 'work' : 'rest');
+    el('left').textContent = mmss(p.left);
+    el('left').className = 'left ' + (p.work ? 'work' : 'rest');
+    el('round').textContent = `Round ${p.round} / ${p.rounds}`;
+  }
+}
+
+function adjust(dir) {
+  const f = FIELDS[step];
+  cfg[f.key] = Math.min(f.max, Math.max(f.min, cfg[f.key] + dir * f.step));
+  $('#value').textContent = mmss(cfg[f.key]);
+  update();
+}
+
+function start() {
+  if ($('#sound').checked) { audio = audio || new AudioContext(); audio.resume(); }
+  run = { cfg: { ...cfg }, t: 0 };
+  if (cfg.rest) beep(LONG_MS);
+  go('run');
+}
+
+function finish() {
+  go('done');
+  setTimeout(() => { if (mode === 'done') { run = null; go('clock'); } }, 5000);
+}
+
+let repeat;
+function stopRepeat() { clearTimeout(repeat); clearInterval(repeat); }
+screen.addEventListener('pointerdown', e => {
+  const b = e.target.closest('button[data-adj]');
+  if (!b) return;
+  const dir = +b.dataset.adj;
+  adjust(dir);
+  repeat = setTimeout(() => { repeat = setInterval(() => adjust(dir), 80); }, 400);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(t => screen.addEventListener(t, stopRepeat));
+
+screen.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) { if (mode === 'done') { run = null; go('clock'); } return; }
+  if (b.dataset.mem) { run = null; cfg = { ...mem[+b.dataset.mem] }; go('ready'); return; }
+  if (b.dataset.save) {
+    saved = +b.dataset.save;
+    mem[saved] = { ...cfg };
+    localStorage.setItem(MEM_KEY, JSON.stringify(mem));
+    render();
+    return;
+  }
+  switch (b.dataset.act) {
+    case 'cog':
+      if (mode === 'menu') go(run ? 'run' : 'clock');
+      else go('menu');
+      break;
+    case 'new': run = null; step = 0; go('edit'); break;
+    case 'stop': run = null; go('clock'); break;
+    case 'back': if (step > 0) { step--; render(); } else go('menu'); break;
+    case 'next': if (step < FIELDS.length - 1) { step++; render(); } else go('ready'); break;
+    case 'edit': step = FIELDS.length - 1; go('edit'); break;
+    case 'play': start(); break;
+  }
+});
+
+$('#scale').addEventListener('change', e => setScale(+e.target.value));
+$('#speed').addEventListener('change', e => { speed = +e.target.value; });
+$('#clearmem').addEventListener('click', () => {
+  mem = [null, null];
+  localStorage.removeItem(MEM_KEY);
+  render();
+});
+
+function setScale(s) {
+  const d = $('#device');
+  d.style.transform = `scale(${s})`;
+  $('#stage').style.height = d.offsetHeight * s + 'px';
+}
+
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(1, (now - last) / 1000);
+  last = now;
+  if (run && mode !== 'done') {
+    const prev = run.t;
+    run.t = Math.min(run.cfg.duration, run.t + dt * speed);
+    checkBeeps(prev, run.t);
+    if (run.t >= run.cfg.duration) finish();
+  }
+  update();
+  requestAnimationFrame(tick);
+}
+
+setScale(1.5);
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

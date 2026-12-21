@@ -42,7 +42,7 @@ Saved timers are kept after power-off.
 
 | Qty | Part | Notes |
 |---|---|---|
-| 1 | ESP32 Cheap Yellow Display | ESP32 with a built-in TFT touch screen |
+| 1 | ESP32 Cheap Yellow Display, 3.5" | ESP32 with a built-in 480x320 TFT touch screen |
 | 1 | Buzzer | Signals the start of each interval |
 | 1 | USB cable | Data-capable for flashing |
 | 1 | USB power supply | |
@@ -50,6 +50,7 @@ Saved timers are kept after power-off.
 
 ## Layout
 
+- `mock/`: browser mock of the screen, open `mock/index.html`
 - `firmware/`: PlatformIO project
 - `case/`: 3D-printed box
 - `docs/`: photos and notes
