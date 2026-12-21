@@ -17,9 +17,7 @@
     --btn-fg: #f2f2f2;
     --stop: #d9342b;
     --led: #ff2414;
-    --led-off: #1c0403;
     --green-led: #39ff14;
-    --green-led-off: #062a02;
   }
   * { box-sizing: border-box; }
   body {
@@ -74,6 +72,7 @@
     display: flex; justify-content: space-between; align-items: center;
     padding: 0 10px; font-size: 20px;
   }
+  .top .date { position: absolute; left: 50%; transform: translateX(-50%); }
   .top .count { display: flex; align-items: center; }
   .cog {
     position: absolute; right: 6px; bottom: 6px; width: 52px; height: 52px;
@@ -148,6 +147,8 @@ const screen = $('#screen');
 const pad = n => String(n).padStart(2, '0');
 const mmss = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dayDate = d => `${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 const hhmmss = d => `${hhmm(d)}.${pad(d.getSeconds())}`;
 
 const SHORT_MS = 200, LONG_MS = SHORT_MS * 3;
@@ -170,7 +171,7 @@ const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
 
 const SEGS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
-function sevenSeg(text, height, on = '--led', off = '--led-off') {
+function sevenSeg(text, height, on = '--led') {
   const H = 120, W = 56, T = 12, G = 2, GAP = 8, SEP = 24, h = T / 2;
   const hor = (x1, x2, y) => `${x1},${y} ${x1 + h},${y - h} ${x2 - h},${y - h} ${x2},${y} ${x2 - h},${y + h} ${x1 + h},${y + h}`;
   const ver = (x, y1, y2) => `${x},${y1} ${x + h},${y1 + h} ${x + h},${y2 - h} ${x},${y2} ${x - h},${y2 - h} ${x - h},${y1 + h}`;
@@ -191,7 +192,7 @@ function sevenSeg(text, height, on = '--led', off = '--led-off') {
     }
     const lit = SEGS[ch] || '';
     out += `<g transform="translate(${x} 0)">`;
-    for (const k of 'abcdefg') out += `<polygon points="${shape[k]}" fill="var(${lit.includes(k) ? on : off})"/>`;
+    for (const k of lit) out += `<polygon points="${shape[k]}" fill="var(${on})"/>`;
     out += `</g>`;
     x += W + GAP;
   }
@@ -240,7 +241,7 @@ function go(m) { mode = m; saved = -1; render(); }
 
 function render() {
   let h = '';
-  if (mode !== 'clock') h += `<div class="top"><span id="tclock"></span><span class="count" id="tcount"></span></div>`;
+  if (mode !== 'clock') h += `<div class="top"><span id="tclock"></span><span class="date" id="tdate"></span><span class="count" id="tcount"></span></div>`;
 
   if (mode === 'clock') {
     h += `<div class="bigclock" id="bigclock"></div>`;
@@ -286,6 +287,10 @@ function update() {
     el('bigclock').dataset.t = hhmmss(now);
     el('bigclock').innerHTML = sevenSeg(hhmmss(now), 120);
   }
+  if (el('tdate') && el('tdate').dataset.t !== dayDate(now)) {
+    el('tdate').dataset.t = dayDate(now);
+    el('tdate').innerHTML = nums(dayDate(now), 22);
+  }
   if (el('tclock') && el('tclock').dataset.t !== hhmm(now)) {
     el('tclock').dataset.t = hhmm(now);
     el('tclock').innerHTML = nums(hhmm(now), 22);
@@ -293,7 +298,7 @@ function update() {
   const count = mmss(run ? run.cfg.duration - run.t : cfg.duration);
   if (el('tcount') && el('tcount').dataset.t !== count) {
     el('tcount').dataset.t = count;
-    el('tcount').innerHTML = sevenSeg(count, 24, '--green-led', '--green-led-off');
+    el('tcount').innerHTML = sevenSeg(count, 24, '--green-led');
   }
   if (mode === 'run') {
     const p = phase();
@@ -303,7 +308,7 @@ function update() {
     if (el('left').dataset.t !== key) {
       el('left').dataset.t = key;
       el('left').className = 'left ' + (p.work ? 'work' : 'rest');
-      el('left').innerHTML = p.work ? sevenSeg(mmss(p.left), 130) : sevenSeg(mmss(p.left), 130, '--green-led', '--green-led-off');
+      el('left').innerHTML = p.work ? sevenSeg(mmss(p.left), 130) : sevenSeg(mmss(p.left), 130, '--green-led');
     }
     const r = `Round ${p.round} / ${p.rounds}`;
     if (el('round').dataset.t !== r) { el('round').dataset.t = r; el('round').innerHTML = nums(r, 20); }
