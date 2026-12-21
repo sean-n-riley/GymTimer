@@ -300,7 +300,7 @@ function render() {
     h += `</div>`;
   } else if (mode === 'edit') {
     const f = FIELDS[step];
-    h += `<div class="edit"><div class="label">${sevenSeg(f.label.toUpperCase(), 26, '--fg')}${nums(`${step + 1}/${FIELDS.length}`, 18)}</div>
+    h += `<div class="edit"><div class="label">${sevenSeg(f.label.toUpperCase(), 26, '--fg')}${sevenSeg(`${step + 1}/${FIELDS.length}`, 18, '--fg')}</div>
       <div class="row"><button data-adj="-1">−</button><div class="value" id="value">${nums(mmss(cfg[f.key]), 60)}</div><button data-adj="1">+</button></div></div>
       <button class="nav back" data-act="back">Back</button>
       <button class="nav next" data-act="next">Next</button>`;
