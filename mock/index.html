@@ -16,6 +16,9 @@
     --btn: #2a2a2a;
     --btn-fg: #f2f2f2;
     --stop: #d9342b;
+    --stop-muted: #8c3a34;
+    --pause-muted: #9a7a30;
+    --play-muted: #3d7f50;
     --led: #ff2414;
     --green-led: #39ff14;
   }
@@ -74,7 +77,7 @@
   }
   .top .date { color: var(--fg); font-size: 30px; white-space: pre; position: absolute; left: 50%; transform: translateX(-50%); }
   .top .count { display: flex; align-items: center; }
-  .cog.pause { right: 66px; }
+  .cog.pause { right: 54px; }
   .run .phase.paused { color: var(--fg); }
   .cog {
     position: absolute; right: 6px; bottom: 6px; width: 52px; height: 52px;
@@ -184,9 +187,9 @@ let lastTimer = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
 let mem = Array.from({ length: MEMORIES }, (_, i) => JSON.parse(localStorage.getItem(MEM_KEY) || '[]')[i] || null);
 
 const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>`;
-const PAUSE = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--rest)"/><rect x="8" y="7" width="3" height="10" rx="0.5" fill="#fff"/><rect x="13" y="7" width="3" height="10" rx="0.5" fill="#fff"/></svg>`;
-const RESUME = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--play)"/><path d="M9.5 7 L17 12 L9.5 17 Z" fill="#fff"/></svg>`;
-const STOP = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--stop)"/><rect x="7.5" y="7.5" width="9" height="9" rx="1" fill="#fff"/></svg>`;
+const PAUSE = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--pause-muted)"/><rect x="8" y="7" width="3" height="10" rx="0.5" fill="#fff"/><rect x="13" y="7" width="3" height="10" rx="0.5" fill="#fff"/></svg>`;
+const RESUME = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--play-muted)"/><path d="M9.5 7 L17 12 L9.5 17 Z" fill="#fff"/></svg>`;
+const STOP = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--stop-muted)"/><rect x="7.5" y="7.5" width="9" height="9" rx="1" fill="#fff"/></svg>`;
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
 
 const ALPHA = {
