@@ -55,6 +55,7 @@
     font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums;
   }
+  #screen svg.seg { vertical-align: middle; }
   #screen.flash { box-shadow: inset 0 0 0 6px var(--fg); }
   button {
     font: inherit;
@@ -101,7 +102,7 @@
   .nav.back { left: 10px; }
   .nav.next { right: 74px; }
 
-  .ready { position: absolute; left: 18px; top: 54px; font-size: 22px; line-height: 1.6; }
+  .ready { position: absolute; left: 18px; top: 54px; font-size: 22px; line-height: 1.7; }
   .ready b { display: inline-block; width: 130px; color: var(--dim); font-weight: normal; }
   .play {
     position: absolute; right: 40px; top: 64px; width: 140px; height: 140px;
@@ -114,7 +115,9 @@
 
   .run { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
   .run .phase { font-size: 36px; font-weight: bold; letter-spacing: 2px; }
-  .run .left { color: var(--led); font-size: 130px; font-weight: bold; line-height: 1.05; }
+  .run .left { display: flex; justify-content: center; margin: 10px 0 12px; }
+  .run .left.work svg { filter: drop-shadow(0 0 4px rgba(255, 30, 20, .6)); }
+  .run .left.rest svg { filter: drop-shadow(0 0 4px rgba(57, 255, 20, .6)); }
   .run .round { font-size: 22px; color: var(--dim); }
   .work { color: var(--work); }
   .rest { color: var(--rest); }
@@ -193,8 +196,10 @@ function sevenSeg(text, height, on = '--led', off = '--led-off') {
     x += W + GAP;
   }
   const w = x - GAP;
-  return `<svg viewBox="0 0 ${w} ${H}" style="width:${w * height / H}px;height:${height}px">${out}</svg>`;
+  return `<svg class="seg" viewBox="0 0 ${w} ${H}" style="width:${w * height / H}px;height:${height}px">${out}</svg>`;
 }
+
+const nums = (text, height) => text.replace(/[\d:.]+/g, m => sevenSeg(m, height));
 
 const rounds = c => Math.ceil(c.duration / (c.interval + c.rest));
 const summary = c => `${mmss(c.duration)} · ${mmss(c.interval)}/${mmss(c.rest)}`;
@@ -242,23 +247,23 @@ function render() {
   } else if (mode === 'menu') {
     h += `<div class="menu">`;
     mem.forEach((m, i) => {
-      h += `<button data-mem="${i}" ${m ? '' : 'disabled'}><span>Memory ${i + 1}</span><span class="sub">${m ? summary(m) : 'empty'}</span></button>`;
+      h += `<button data-mem="${i}" ${m ? '' : 'disabled'}><span>Memory ${i + 1}</span><span class="sub">${m ? nums(summary(m), 18) : 'empty'}</span></button>`;
     });
     h += `<button data-act="new"><span>New timer</span></button>`;
     if (run) h += `<button class="stop" data-act="stop"><span>Stop timer</span></button>`;
     h += `</div>`;
   } else if (mode === 'edit') {
     const f = FIELDS[step];
-    h += `<div class="edit"><div class="label">${f.label} <span style="font-size:17px">${step + 1}/${FIELDS.length}</span></div>
-      <div class="row"><button data-adj="-1">−</button><div class="value" id="value">${mmss(cfg[f.key])}</div><button data-adj="1">+</button></div></div>
+    h += `<div class="edit"><div class="label">${f.label} <span style="font-size:17px">${nums(`${step + 1}/${FIELDS.length}`, 18)}</span></div>
+      <div class="row"><button data-adj="-1">−</button><div class="value" id="value">${nums(mmss(cfg[f.key]), 60)}</div><button data-adj="1">+</button></div></div>
       <button class="nav back" data-act="back">Back</button>
       <button class="nav next" data-act="next">Next</button>`;
   } else if (mode === 'ready') {
     h += `<div class="ready">
-      <div><b>Duration</b>${mmss(cfg.duration)}</div>
-      <div><b>Interval</b>${mmss(cfg.interval)}</div>
-      <div><b>Rest</b>${mmss(cfg.rest)}</div>
-      <div><b>Rounds</b>${rounds(cfg)}</div></div>
+      <div><b>Duration</b>${nums(mmss(cfg.duration), 24)}</div>
+      <div><b>Interval</b>${nums(mmss(cfg.interval), 24)}</div>
+      <div><b>Rest</b>${nums(mmss(cfg.rest), 24)}</div>
+      <div><b>Rounds</b>${nums(String(rounds(cfg)), 24)}</div></div>
       <button class="play" data-act="play" aria-label="Start">${PLAY}</button>
       <div class="saves">
         <button data-act="edit">Edit</button>
@@ -267,7 +272,7 @@ function render() {
   } else if (mode === 'run') {
     h += `<div class="run"><div class="phase" id="phase"></div><div class="left" id="left"></div><div class="round" id="round"></div></div>`;
   } else if (mode === 'done') {
-    h += `<div class="done"><div class="big">Done</div><div class="sub">${summary(run.cfg)}</div></div>`;
+    h += `<div class="done"><div class="big">Done</div><div class="sub">${nums(summary(run.cfg), 24)}</div></div>`;
   }
 
   h += `<button class="cog" data-act="cog" aria-label="Settings">${COG}</button>`;
@@ -281,7 +286,10 @@ function update() {
     el('bigclock').dataset.t = hhmmss(now);
     el('bigclock').innerHTML = sevenSeg(hhmmss(now), 120);
   }
-  if (el('tclock')) el('tclock').textContent = hhmm(now);
+  if (el('tclock') && el('tclock').dataset.t !== hhmm(now)) {
+    el('tclock').dataset.t = hhmm(now);
+    el('tclock').innerHTML = nums(hhmm(now), 22);
+  }
   const count = mmss(run ? run.cfg.duration - run.t : cfg.duration);
   if (el('tcount') && el('tcount').dataset.t !== count) {
     el('tcount').dataset.t = count;
@@ -291,16 +299,21 @@ function update() {
     const p = phase();
     el('phase').textContent = p.work ? 'WORK' : 'REST';
     el('phase').className = 'phase ' + (p.work ? 'work' : 'rest');
-    el('left').textContent = mmss(p.left);
-    el('left').style.color = p.work ? 'var(--led)' : 'var(--green-led)';
-    el('round').textContent = `Round ${p.round} / ${p.rounds}`;
+    const key = (p.work ? 'w' : 'r') + mmss(p.left);
+    if (el('left').dataset.t !== key) {
+      el('left').dataset.t = key;
+      el('left').className = 'left ' + (p.work ? 'work' : 'rest');
+      el('left').innerHTML = p.work ? sevenSeg(mmss(p.left), 130) : sevenSeg(mmss(p.left), 130, '--green-led', '--green-led-off');
+    }
+    const r = `Round ${p.round} / ${p.rounds}`;
+    if (el('round').dataset.t !== r) { el('round').dataset.t = r; el('round').innerHTML = nums(r, 20); }
   }
 }
 
 function adjust(dir) {
   const f = FIELDS[step];
   cfg[f.key] = Math.min(f.max, Math.max(f.min, cfg[f.key] + dir * f.step));
-  $('#value').textContent = mmss(cfg[f.key]);
+  $('#value').innerHTML = nums(mmss(cfg[f.key]), 60);
   update();
 }
 
