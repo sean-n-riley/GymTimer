@@ -110,6 +110,7 @@
 
   .ready { position: absolute; left: 18px; top: 58px; display: grid; grid-template-columns: auto auto; column-gap: 18px; row-gap: 14px; align-items: center; justify-items: start; }
   .ready > :nth-child(even) { justify-self: end; }
+  .ready .name { font-size: 24px; color: var(--fg); }
   .play {
     position: absolute; right: 40px; top: 64px; width: 140px; height: 140px;
     border-radius: 50%; background: var(--play); padding: 0;
@@ -319,8 +320,8 @@ function render() {
       <button class="nav next" data-act="next">Next</button>`;
   } else if (mode === 'ready') {
     h += `<div class="ready">
-      ${[['DURATION', mmssPad(cfg.duration, 3)], ['INTERVAL', mmssPad(cfg.interval, 2)], ['REST', mmssPad(cfg.rest, 2)], ['ROUNDS', String(rounds(cfg))]]
-        .map(([k, v]) => sevenSeg(k, 22, '--dim') + sevenSeg(v, 26)).join('')}</div>
+      ${[['Duration', mmssPad(cfg.duration, 3)], ['Interval', mmssPad(cfg.interval, 2)], ['Rest', mmssPad(cfg.rest, 2)], ['Rounds', String(rounds(cfg))]]
+        .map(([k, v]) => `<span class="name">${k}</span>` + sevenSeg(v, 26)).join('')}</div>
       <button class="play" data-act="play" aria-label="Start">${PLAY}</button>
       <div class="saves">
         <button data-act="edit">Edit</button>
