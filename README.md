@@ -21,8 +21,8 @@ When no timer is in use, the screen shows the current time as `HH:mm.ss`.
 ### Running a timer
 
 1. Tap the grey cog in the bottom right.
-2. Pick one of the two saved timers, or start a new one.
-3. For a new timer, step through duration, interval and rest. Saving it to one of the two memories is optional.
+2. Pick one of the three saved timers, or start a new one.
+3. For a new timer, step through duration, interval and rest. Saving it to one of the three memories is optional.
 4. Press the green play button to start the countdown.
 
 When the timer has a rest period, the buzzer signals the start of each interval with two short blasts, then one long blast three times the length of a short one. The interval starts with the long blast.

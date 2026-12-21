@@ -88,10 +88,10 @@
   .bigclock svg { filter: drop-shadow(0 0 4px rgba(255, 30, 20, .6)); }
   .top .count svg { display: block; filter: drop-shadow(0 0 2px rgba(57, 255, 20, .6)); }
 
-  .menu { position: absolute; left: 16px; right: 72px; top: 50px; display: flex; flex-direction: column; gap: 10px; font-size: 20px; }
-  .menu button { height: 52px; text-align: left; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; }
+  .menu { position: absolute; left: 16px; right: 72px; top: 46px; display: flex; flex-direction: column; gap: 8px; font-size: 20px; }
+  .menu button { height: 44px; text-align: left; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; }
   .menu .sub { color: var(--dim); font-size: 16px; }
-  .menu .stop { background: var(--stop); }
+  .menu .stop, .saves .clear { background: var(--stop); }
 
   .edit { position: absolute; left: 0; right: 0; top: 50px; text-align: center; }
   .edit .label { font-size: 24px; color: var(--dim); }
@@ -111,7 +111,10 @@
   }
   .play svg { width: 70px; height: 70px; margin-left: 12px; }
   .saves { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 8px; }
-  .saves button { height: 50px; padding: 0 16px; font-size: 18px; }
+  .saves button { height: 50px; padding: 0 14px; font-size: 18px; }
+  .saves .label { align-self: center; color: var(--dim); font-size: 16px; margin-left: 6px; }
+  .saves .m { width: 50px; padding: 0; }
+  .saves .m.saved { background: var(--play); }
 
   .run { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
   .run .phase { font-size: 36px; font-weight: bold; letter-spacing: 2px; }
@@ -148,7 +151,7 @@ const screen = $('#screen');
 const pad = n => String(n).padStart(2, '0');
 const mmss = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const dayDate = d => `${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 const hhmmss = d => `${hhmm(d)}.${pad(d.getSeconds())}`;
 
@@ -166,24 +169,47 @@ let step = 0;
 let run = null;
 let speed = 1;
 let saved = -1;
-let mem = JSON.parse(localStorage.getItem(MEM_KEY) || '[null,null]');
+let slot = null;
+const MEMORIES = 3;
+let mem = Array.from({ length: MEMORIES }, (_, i) => JSON.parse(localStorage.getItem(MEM_KEY) || '[]')[i] || null);
 
 const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>`;
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
 
+const ALPHA = {
+  A: ['a', 'b', 'c', 'e', 'f', 'g1', 'g2'], D: ['a', 'b', 'c', 'd', 'vt', 'vb'], E: ['a', 'd', 'e', 'f', 'g1'],
+  F: ['a', 'e', 'f', 'g1'], H: ['b', 'c', 'e', 'f', 'g1', 'g2'], I: ['a', 'd', 'vt', 'vb'],
+  M: ['b', 'c', 'e', 'f', 'dtl', 'dtr'], N: ['b', 'c', 'e', 'f', 'dtl', 'dbr'], O: ['a', 'b', 'c', 'd', 'e', 'f'],
+  R: ['a', 'b', 'e', 'f', 'g1', 'g2', 'dbr'], S: ['a', 'c', 'd', 'f', 'g1', 'g2'], T: ['a', 'vt', 'vb'],
+  U: ['b', 'c', 'd', 'e', 'f'], W: ['b', 'c', 'e', 'f', 'dbl', 'dbr'],
+};
 const SEGS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
 function sevenSeg(text, height, on = '--led') {
   const H = 120, W = 56, T = 12, G = 2, GAP = 8, SEP = 24, h = T / 2;
   const hor = (x1, x2, y) => `${x1},${y} ${x1 + h},${y - h} ${x2 - h},${y - h} ${x2},${y} ${x2 - h},${y + h} ${x1 + h},${y + h}`;
   const ver = (x, y1, y2) => `${x},${y1} ${x + h},${y1 + h} ${x + h},${y2 - h} ${x},${y2} ${x - h},${y2 - h} ${x - h},${y1 + h}`;
+  const dia = (x1, y1, x2, y2) => {
+    const len = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / len * T * 0.35, ny = (x2 - x1) / len * T * 0.35;
+    return `${x1 + nx},${y1 + ny} ${x2 + nx},${y2 + ny} ${x2 - nx},${y2 - ny} ${x1 - nx},${y1 - ny}`;
+  };
   const L = h, R = W - h, top = h, mid = H / 2, bot = H - h;
   const shape = {
     a: hor(L + G, R - G, top), g: hor(L + G, R - G, mid), d: hor(L + G, R - G, bot),
     f: ver(L, top + G, mid - G), b: ver(R, top + G, mid - G),
     e: ver(L, mid + G, bot - G), c: ver(R, mid + G, bot - G),
+    g1: hor(L + G, W / 2 - G, mid), g2: hor(W / 2 + G, R - G, mid),
+    vt: ver(W / 2, top + G, mid - G), vb: ver(W / 2, mid + G, bot - G),
+    dtl: dia(L + h + G, top + h + G, W / 2 - h, mid - h - G), dtr: dia(R - h - G, top + h + G, W / 2 + h, mid - h - G),
+    dbl: dia(W / 2 - h, mid + h + G, L + h + G, bot - h - G), dbr: dia(W / 2 + h, mid + h + G, R - h - G, bot - h - G),
   };
   let x = 0, out = '';
   for (const ch of text) {
+    if (ch === ' ') { x += W / 2; continue; }
+    if (ch === '/') {
+      out += `<polygon points="${dia(x + 4, bot, x + 26, top)}" fill="var(${on})"/>`;
+      x += 30 + GAP;
+      continue;
+    }
     if (ch === ':' || ch === '.') {
       const cx = x + (SEP - T) / 2;
       const dots = ch === ':' ? [H * 0.3, H * 0.7] : [H - T];
@@ -191,7 +217,7 @@ function sevenSeg(text, height, on = '--led') {
       x += SEP + GAP;
       continue;
     }
-    const lit = SEGS[ch] || '';
+    const lit = SEGS[ch] || ALPHA[ch] || '';
     out += `<g transform="translate(${x} 0)">`;
     for (const k of lit) out += `<polygon points="${shape[k]}" fill="var(${on})"/>`;
     out += `</g>`;
@@ -245,6 +271,7 @@ function render() {
   if (mode !== 'clock') h += `<div class="top"><span id="tclock"></span><span class="date" id="tdate"></span><span class="count" id="tcount"></span></div>`;
 
   if (mode === 'clock') {
+    h += `<div class="top"><span class="date" id="tdate"></span></div>`;
     h += `<div class="bigclock" id="bigclock"></div>`;
   } else if (mode === 'menu') {
     h += `<div class="menu">`;
@@ -269,7 +296,9 @@ function render() {
       <button class="play" data-act="play" aria-label="Start">${PLAY}</button>
       <div class="saves">
         <button data-act="edit">Edit</button>
-        ${mem.map((_, i) => `<button data-save="${i}">${saved === i ? 'Saved' : 'Save'} M${i + 1}</button>`).join('')}
+        <span class="label">Save</span>
+        ${mem.map((_, i) => `<button class="m${saved === i ? ' saved' : ''}" data-save="${i}">M${i + 1}</button>`).join('')}
+        ${slot !== null ? `<button class="clear" data-act="clear">Clear</button>` : ''}
       </div>`;
   } else if (mode === 'run') {
     h += `<div class="run"><div class="phase" id="phase"></div><div class="left" id="left"></div><div class="round" id="round"></div></div>`;
@@ -290,7 +319,7 @@ function update() {
   }
   if (el('tdate') && el('tdate').dataset.t !== dayDate(now)) {
     el('tdate').dataset.t = dayDate(now);
-    el('tdate').innerHTML = nums(dayDate(now), 22, '--cyan-led');
+    el('tdate').innerHTML = sevenSeg(dayDate(now), 22, '--cyan-led');
   }
   if (el('tclock') && el('tclock').dataset.t !== hhmm(now)) {
     el('tclock').dataset.t = hhmm(now);
@@ -349,9 +378,9 @@ screen.addEventListener('pointerdown', e => {
 screen.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) { if (mode === 'done') { run = null; go('clock'); } return; }
-  if (b.dataset.mem) { run = null; cfg = { ...mem[+b.dataset.mem] }; go('ready'); return; }
+  if (b.dataset.mem) { run = null; slot = +b.dataset.mem; cfg = { ...mem[slot] }; go('ready'); return; }
   if (b.dataset.save) {
-    saved = +b.dataset.save;
+    saved = slot = +b.dataset.save;
     mem[saved] = { ...cfg };
     localStorage.setItem(MEM_KEY, JSON.stringify(mem));
     render();
@@ -362,7 +391,13 @@ screen.addEventListener('click', e => {
       if (mode === 'menu') go(run ? 'run' : 'clock');
       else go('menu');
       break;
-    case 'new': run = null; step = 0; go('edit'); break;
+    case 'new': run = null; slot = null; step = 0; go('edit'); break;
+    case 'clear':
+      mem[slot] = null;
+      localStorage.setItem(MEM_KEY, JSON.stringify(mem));
+      slot = null;
+      go('menu');
+      break;
     case 'stop': run = null; go('clock'); break;
     case 'back': if (step > 0) { step--; render(); } else go('menu'); break;
     case 'next': if (step < FIELDS.length - 1) { step++; render(); } else go('ready'); break;
@@ -374,7 +409,7 @@ screen.addEventListener('click', e => {
 $('#scale').addEventListener('change', e => setScale(+e.target.value));
 $('#speed').addEventListener('change', e => { speed = +e.target.value; });
 $('#clearmem').addEventListener('click', () => {
-  mem = [null, null];
+  mem = Array(MEMORIES).fill(null);
   localStorage.removeItem(MEM_KEY);
   render();
 });
