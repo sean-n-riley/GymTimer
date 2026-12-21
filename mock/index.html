@@ -102,8 +102,7 @@
   .nav.back { left: 10px; }
   .nav.next { right: 74px; }
 
-  .ready { position: absolute; left: 18px; top: 54px; font-size: 22px; line-height: 1.7; }
-  .ready b { display: inline-block; width: 130px; color: var(--dim); font-weight: normal; }
+  .ready { position: absolute; left: 18px; top: 58px; display: grid; grid-template-columns: auto auto; column-gap: 18px; row-gap: 14px; align-items: center; justify-items: start; }
   .play {
     position: absolute; right: 40px; top: 64px; width: 140px; height: 140px;
     border-radius: 50%; background: var(--play); padding: 0;
@@ -124,7 +123,7 @@
   .run .left { display: flex; justify-content: center; margin: 10px 0 12px; }
   .run .left.work svg { filter: drop-shadow(0 0 4px rgba(255, 30, 20, .6)); }
   .run .left.rest svg { filter: drop-shadow(0 0 4px rgba(57, 255, 20, .6)); }
-  .run .round { font-size: 22px; color: var(--dim); }
+  .run .round { display: flex; justify-content: center; align-items: center; gap: 14px; }
   .work { color: var(--work); }
   .rest { color: var(--rest); }
 
@@ -155,7 +154,7 @@ const pad = n => String(n).padStart(2, '0');
 const mmss = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-const dayDate = d => `${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+const dayDate = d => `${DAYS[d.getDay()]}  ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 const hhmmss = d => `${hhmm(d)}.${pad(d.getSeconds())}`;
 
 const SHORT_MS = 200, LONG_MS = SHORT_MS * 3;
@@ -209,7 +208,7 @@ function sevenSeg(text, height, on = '--led') {
   };
   let x = 0, out = '';
   for (const ch of text) {
-    if (ch === ' ') { x += W / 2 + GAP + W / 2; continue; }
+    if (ch === ' ') { x += (W + GAP) / 2; continue; }
     if (ch === '/') {
       out += `<polygon points="${dia(x + 4, bot, x + 26, top)}" fill="var(${on})"/>`;
       x += 30 + GAP;
@@ -294,10 +293,8 @@ function render() {
       <button class="nav next" data-act="next">Next</button>`;
   } else if (mode === 'ready') {
     h += `<div class="ready">
-      <div><b>Duration</b>${nums(mmss(cfg.duration), 24)}</div>
-      <div><b>Interval</b>${nums(mmss(cfg.interval), 24)}</div>
-      <div><b>Rest</b>${nums(mmss(cfg.rest), 24)}</div>
-      <div><b>Rounds</b>${nums(String(rounds(cfg)), 24)}</div></div>
+      ${[['DURATION', mmss(cfg.duration)], ['INTERVAL', mmss(cfg.interval)], ['REST', mmss(cfg.rest)], ['ROUNDS', String(rounds(cfg))]]
+        .map(([k, v]) => sevenSeg(k, 22, '--dim') + sevenSeg(v, 26)).join('')}</div>
       <button class="play" data-act="play" aria-label="Start">${PLAY}</button>
       <div class="saves">
         <button data-act="edit">Edit</button>
@@ -348,8 +345,8 @@ function update() {
       el('left').className = 'left ' + (p.work ? 'work' : 'rest');
       el('left').innerHTML = p.work ? sevenSeg(mmss(p.left), 130) : sevenSeg(mmss(p.left), 130, '--green-led');
     }
-    const r = `Round ${p.round} / ${p.rounds}`;
-    if (el('round').dataset.t !== r) { el('round').dataset.t = r; el('round').innerHTML = nums(r, 20); }
+    const r = `${p.round}/${p.rounds}`;
+    if (el('round').dataset.t !== r) { el('round').dataset.t = r; el('round').innerHTML = sevenSeg('ROUND', 20, '--dim') + sevenSeg(r, 22); }
   }
 }
 
