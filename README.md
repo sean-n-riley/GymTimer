@@ -94,7 +94,7 @@ GymTimer sits on the wall or a shelf as a big red digital clock. Tap the cog, pi
 
    | Setting | What it is | Range | Step |
    |---|---|---|---|
-   | Duration | Length of the whole workout | 1 to 99 minutes | 1 minute |
+   | Duration | Length of the whole workout | 1 to 999 minutes | 1 minute |
    | Interval | Length of each work period | 5 seconds to 10 minutes | 5 seconds |
    | Rest | Length of each rest between work periods | 0 to 5 minutes | 5 seconds |
 

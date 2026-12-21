@@ -168,7 +168,7 @@ const hhmmss = d => `${hhmm(d)}.${pad(d.getSeconds())}`;
 
 const SHORT_MS = 200, LONG_MS = SHORT_MS * 3;
 const FIELDS = [
-  { key: 'duration', label: 'Duration', step: 60, min: 60, max: 99 * 60 },
+  { key: 'duration', label: 'Duration', step: 60, min: 60, max: 999 * 60 },
   { key: 'interval', label: 'Interval', step: 5, min: 5, max: 10 * 60 },
   { key: 'rest', label: 'Rest', step: 5, min: 0, max: 5 * 60 },
 ];
