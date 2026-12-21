@@ -103,6 +103,7 @@
   .nav.next { right: 74px; }
 
   .ready { position: absolute; left: 18px; top: 58px; display: grid; grid-template-columns: auto auto; column-gap: 18px; row-gap: 14px; align-items: center; justify-items: start; }
+  .ready > :nth-child(even) { justify-self: end; }
   .play {
     position: absolute; right: 40px; top: 64px; width: 140px; height: 140px;
     border-radius: 50%; background: var(--play); padding: 0;
@@ -152,6 +153,7 @@ const $ = s => document.querySelector(s);
 const screen = $('#screen');
 const pad = n => String(n).padStart(2, '0');
 const mmss = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+const mmssPad = (sec, digits) => mmss(sec).padStart(digits + 3, '0');
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const dayDate = d => `${DAYS[d.getDay()]}  ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
@@ -305,7 +307,7 @@ function render() {
       <button class="nav next" data-act="next">Next</button>`;
   } else if (mode === 'ready') {
     h += `<div class="ready">
-      ${[['DURATION', mmss(cfg.duration)], ['INTERVAL', mmss(cfg.interval)], ['REST', mmss(cfg.rest)], ['ROUNDS', String(rounds(cfg))]]
+      ${[['DURATION', mmssPad(cfg.duration, 3)], ['INTERVAL', mmssPad(cfg.interval, 2)], ['REST', mmssPad(cfg.rest, 2)], ['ROUNDS', String(rounds(cfg))]]
         .map(([k, v]) => sevenSeg(k, 22, '--dim') + sevenSeg(v, 26)).join('')}</div>
       <button class="play" data-act="play" aria-label="Start">${PLAY}</button>
       <div class="saves">
