@@ -25,7 +25,9 @@ When no timer is in use, the screen shows the current time as `HH:mm.ss`.
 3. For a new timer, step through duration, interval and rest. Saving it to one of the two memories is optional.
 4. Press the green play button to start the countdown.
 
-The buzzer sounds at the start of each interval. Saved timers are kept after power-off.
+When the timer has a rest period, the buzzer signals the start of each interval with two short blasts, then one long blast three times the length of a short one. The interval starts with the long blast.
+
+Saved timers are kept after power-off.
 
 ## Screen
 
