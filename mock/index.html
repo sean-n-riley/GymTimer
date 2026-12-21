@@ -206,29 +206,41 @@ function sevenSeg(text, height, on = '--led') {
     dbl: dia(W / 2 - h, mid + h + G, L + h + G, bot - h - G), dbr: dia(W / 2 + h, mid + h + G, R - h - G, bot - h - G),
     vl: dia(L, top, W / 2 - G, bot), vr: dia(R, top, W / 2 + G, bot),
   };
-  let x = 0, out = '';
+  let x = 0, out = '', minX = Infinity, maxX = -Infinity;
+  const ink = (pts, dx = 0) => pts.split(' ').forEach(pt => {
+    const px = +pt.split(',')[0] + dx;
+    minX = Math.min(minX, px);
+    maxX = Math.max(maxX, px);
+  });
   for (const ch of text) {
     if (ch === ' ') { x += (W + GAP) / 2; continue; }
     if (ch === '/') {
-      out += `<polygon points="${dia(x + 4, bot, x + 26, top)}" fill="var(${on})"/>`;
+      const pts = dia(x + 4, bot, x + 26, top);
+      ink(pts);
+      out += `<polygon points="${pts}" fill="var(${on})"/>`;
       x += 30 + GAP;
       continue;
     }
     if (ch === ':' || ch === '.') {
       const cx = x + (SEP - T) / 2;
       const dots = ch === ':' ? [H * 0.3, H * 0.7] : [H - T];
+      ink(`${cx},0 ${cx + T},0`);
       for (const y of dots) out += `<rect x="${cx}" y="${ch === ':' ? y - h : y}" width="${T}" height="${T}" fill="var(${on})"/>`;
       x += SEP + GAP;
       continue;
     }
     const lit = SEGS[ch] || ALPHA[ch] || '';
     out += `<g transform="translate(${x} 0)">`;
-    for (const k of lit) out += `<polygon points="${shape[k]}" fill="var(${on})"/>`;
+    for (const k of lit) {
+      ink(shape[k], x);
+      out += `<polygon points="${shape[k]}" fill="var(${on})"/>`;
+    }
     out += `</g>`;
     x += W + GAP;
   }
-  const w = x - GAP;
-  return `<svg class="seg" viewBox="0 0 ${w} ${H}" style="width:${w * height / H}px;height:${height}px">${out}</svg>`;
+  if (minX > maxX) { minX = 0; maxX = Math.max(1, x - GAP); }
+  const w = maxX - minX;
+  return `<svg class="seg" viewBox="${minX} 0 ${w} ${H}" style="width:${w * height / H}px;height:${height}px">${out}</svg>`;
 }
 
 const nums = (text, height, on) => text.replace(/[\d:.]+/g, m => sevenSeg(m, height, on));
