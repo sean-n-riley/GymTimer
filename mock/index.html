@@ -423,7 +423,7 @@ screen.addEventListener('click', e => {
       chosen = false;
       go('menu');
       break;
-    case 'stop': run = null; go('menu'); break;
+    case 'stop': run = null; go('clock'); break;
     case 'back': if (step > 0) { step--; render(); } else go('menu'); break;
     case 'next': if (step < FIELDS.length - 1) { step++; render(); } else go('ready'); break;
     case 'edit': step = FIELDS.length - 1; go('edit'); break;
