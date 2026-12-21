@@ -16,6 +16,8 @@
     --btn: #2a2a2a;
     --btn-fg: #f2f2f2;
     --stop: #d9342b;
+    --led: #ff2414;
+    --led-off: #1c0403;
   }
   * { box-sizing: border-box; }
   body {
@@ -79,8 +81,8 @@
   .bigclock {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
-    font-size: 84px; font-weight: bold; letter-spacing: -2px;
   }
+  .bigclock svg { height: 120px; filter: drop-shadow(0 0 4px rgba(255, 30, 20, .6)); }
 
   .menu { position: absolute; left: 16px; right: 72px; top: 50px; display: flex; flex-direction: column; gap: 10px; font-size: 20px; }
   .menu button { height: 52px; text-align: left; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; }
@@ -158,8 +160,38 @@ let speed = 1;
 let saved = -1;
 let mem = JSON.parse(localStorage.getItem(MEM_KEY) || '[null,null]');
 
-const COG = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--cog)" stroke-width="3" stroke-dasharray="3.73 3.73"/><circle cx="12" cy="12" r="7.5" fill="var(--cog)"/><circle cx="12" cy="12" r="3" fill="var(--bg)"/></svg>`;
+const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>`;
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
+
+const SEGS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+function sevenSeg(text) {
+  const H = 120, W = 56, T = 12, G = 2, GAP = 8, SEP = 24, h = T / 2;
+  const hor = (x1, x2, y) => `${x1},${y} ${x1 + h},${y - h} ${x2 - h},${y - h} ${x2},${y} ${x2 - h},${y + h} ${x1 + h},${y + h}`;
+  const ver = (x, y1, y2) => `${x},${y1} ${x + h},${y1 + h} ${x + h},${y2 - h} ${x},${y2} ${x - h},${y2 - h} ${x - h},${y1 + h}`;
+  const L = h, R = W - h, top = h, mid = H / 2, bot = H - h;
+  const shape = {
+    a: hor(L + G, R - G, top), g: hor(L + G, R - G, mid), d: hor(L + G, R - G, bot),
+    f: ver(L, top + G, mid - G), b: ver(R, top + G, mid - G),
+    e: ver(L, mid + G, bot - G), c: ver(R, mid + G, bot - G),
+  };
+  let x = 0, out = '';
+  for (const ch of text) {
+    if (ch === ':' || ch === '.') {
+      const cx = x + (SEP - T) / 2;
+      const dots = ch === ':' ? [H * 0.3, H * 0.7] : [H - T];
+      for (const y of dots) out += `<rect x="${cx}" y="${ch === ':' ? y - h : y}" width="${T}" height="${T}" fill="var(--led)"/>`;
+      x += SEP + GAP;
+      continue;
+    }
+    const on = SEGS[ch] || '';
+    out += `<g transform="translate(${x} 0)">`;
+    for (const k of 'abcdefg') out += `<polygon points="${shape[k]}" fill="var(${on.includes(k) ? '--led' : '--led-off'})"/>`;
+    out += `</g>`;
+    x += W + GAP;
+  }
+  const w = x - GAP;
+  return `<svg viewBox="0 0 ${w} ${H}" style="width:${w}px">${out}</svg>`;
+}
 
 const rounds = c => Math.ceil(c.duration / (c.interval + c.rest));
 const summary = c => `${mmss(c.duration)} · ${mmss(c.interval)}/${mmss(c.rest)}`;
@@ -242,7 +274,10 @@ function render() {
 
 function update() {
   const now = new Date(), el = id => document.getElementById(id);
-  if (el('bigclock')) el('bigclock').textContent = hhmmss(now);
+  if (el('bigclock') && el('bigclock').dataset.t !== hhmmss(now)) {
+    el('bigclock').dataset.t = hhmmss(now);
+    el('bigclock').innerHTML = sevenSeg(hhmmss(now));
+  }
   if (el('tclock')) el('tclock').textContent = hhmm(now);
   if (el('tcount')) el('tcount').textContent = mmss(run ? run.cfg.duration - run.t : cfg.duration);
   if (mode === 'run') {
