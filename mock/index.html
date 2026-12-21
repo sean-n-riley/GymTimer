@@ -72,7 +72,7 @@
     display: flex; justify-content: space-between; align-items: center;
     padding: 0 10px; font-size: 20px;
   }
-  .top .date { color: var(--fg); font-size: 20px; white-space: pre; position: absolute; left: 50%; transform: translateX(-50%); }
+  .top .date { color: var(--fg); font-size: 30px; white-space: pre; position: absolute; left: 50%; transform: translateX(-50%); }
   .top .count { display: flex; align-items: center; }
   .cog {
     position: absolute; right: 6px; bottom: 6px; width: 52px; height: 52px;
@@ -93,6 +93,7 @@
   .menu .stop, .saves .clear { background: var(--stop); }
 
   .edit { position: absolute; left: 0; right: 0; top: 50px; text-align: center; }
+  .edit .name { font-size: 26px; color: var(--fg); }
   .edit .step { font-size: 20px; color: var(--fg); }
   .edit .label { display: flex; justify-content: center; align-items: center; gap: 14px; }
   .edit .row { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 26px; }
@@ -301,7 +302,7 @@ function render() {
     h += `</div>`;
   } else if (mode === 'edit') {
     const f = FIELDS[step];
-    h += `<div class="edit"><div class="label">${sevenSeg(f.label.toUpperCase(), 26, '--fg')}<span class="step">${step + 1}/${FIELDS.length}</span></div>
+    h += `<div class="edit"><div class="label"><span class="name">${f.label}</span><span class="step">${step + 1}/${FIELDS.length}</span></div>
       <div class="row"><button data-adj="-1">−</button><div class="value" id="value">${nums(mmss(cfg[f.key]), 60)}</div><button data-adj="1">+</button></div></div>
       <button class="nav back" data-act="back">Back</button>
       <button class="nav next" data-act="next">Next</button>`;
