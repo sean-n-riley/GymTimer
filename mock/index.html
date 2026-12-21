@@ -114,7 +114,7 @@
 
   .run { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
   .run .phase { font-size: 36px; font-weight: bold; letter-spacing: 2px; }
-  .run .left { font-size: 130px; font-weight: bold; line-height: 1.05; }
+  .run .left { color: var(--led); font-size: 130px; font-weight: bold; line-height: 1.05; }
   .run .round { font-size: 22px; color: var(--dim); }
   .work { color: var(--work); }
   .rest { color: var(--rest); }
@@ -292,7 +292,7 @@ function update() {
     el('phase').textContent = p.work ? 'WORK' : 'REST';
     el('phase').className = 'phase ' + (p.work ? 'work' : 'rest');
     el('left').textContent = mmss(p.left);
-    el('left').className = 'left ' + (p.work ? 'work' : 'rest');
+    el('left').style.color = p.work ? 'var(--led)' : 'var(--green-led)';
     el('round').textContent = `Round ${p.round} / ${p.rounds}`;
   }
 }
