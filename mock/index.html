@@ -121,10 +121,11 @@
   .saves .m.saved { background: var(--play); }
 
   .run { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
-  .run .phase { display: flex; justify-content: center; height: 34px; }
+  .run .phase { font-size: 30px; line-height: 34px; }
   .run .left { display: flex; justify-content: center; margin: 10px 0 12px; }
   .run .left.work svg { filter: drop-shadow(0 0 4px rgba(255, 30, 20, .6)); }
   .run .left.rest svg { filter: drop-shadow(0 0 4px rgba(57, 255, 20, .6)); }
+  .run .round .name { font-size: 30px; color: var(--dim); }
   .run .round { display: flex; justify-content: center; align-items: center; gap: 14px; }
   .work { color: var(--work); }
   .rest { color: var(--rest); }
@@ -352,7 +353,8 @@ function update() {
     const p = phase();
     if (el('phase').dataset.t !== String(p.work)) {
       el('phase').dataset.t = String(p.work);
-      el('phase').innerHTML = p.work ? sevenSeg('WORK', 34, '--work') : sevenSeg('REST', 34, '--rest');
+      el('phase').textContent = p.work ? 'WORK' : 'REST';
+      el('phase').className = 'phase ' + (p.work ? 'work' : 'rest');
     }
     const key = (p.work ? 'w' : 'r') + mmss(p.left);
     if (el('left').dataset.t !== key) {
@@ -361,7 +363,7 @@ function update() {
       el('left').innerHTML = p.work ? sevenSeg(mmss(p.left), 130) : sevenSeg(mmss(p.left), 130, '--green-led');
     }
     const r = `${p.round}/${p.rounds}`;
-    if (el('round').dataset.t !== r) { el('round').dataset.t = r; el('round').innerHTML = sevenSeg('ROUND', 20, '--dim') + sevenSeg(r, 22); }
+    if (el('round').dataset.t !== r) { el('round').dataset.t = r; el('round').innerHTML = `<span class="name">Round</span>${sevenSeg(r, 24)}`; }
   }
 }
 
