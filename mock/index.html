@@ -168,6 +168,7 @@ const FIELDS = [
   { key: 'rest', label: 'Rest', step: 5, min: 0, max: 5 * 60 },
 ];
 const MEM_KEY = 'gymtimer.memories';
+const LAST_KEY = 'gymtimer.last';
 
 let mode = 'clock';
 let cfg = { duration: 30 * 60, interval: 60, rest: 20 };
@@ -177,6 +178,7 @@ let speed = 1;
 let slot = null;
 let chosen = false;
 const MEMORIES = 3;
+let lastTimer = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
 let mem = Array.from({ length: MEMORIES }, (_, i) => JSON.parse(localStorage.getItem(MEM_KEY) || '[]')[i] || null);
 
 const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>`;
@@ -299,6 +301,7 @@ function render() {
     mem.forEach((m, i) => {
       h += `<button data-mem="${i}" ${m ? '' : 'disabled'}><span>Memory ${i + 1}</span><span class="sub">${m ? nums(summary(m), 18) : 'empty'}</span></button>`;
     });
+    h += `<button data-act="last" ${lastTimer ? '' : 'disabled'}><span>Last timer</span><span class="sub">${lastTimer ? nums(summary(lastTimer), 18) : 'empty'}</span></button>`;
     h += `<button data-act="new"><span>New timer</span></button>`;
     h += `</div>`;
   } else if (mode === 'edit') {
@@ -378,6 +381,10 @@ function adjust(dir) {
 
 function start() {
   if ($('#sound').checked) { audio = audio || new AudioContext(); audio.resume(); }
+  if (slot === null) {
+    lastTimer = { ...cfg };
+    localStorage.setItem(LAST_KEY, JSON.stringify(lastTimer));
+  }
   run = { cfg: { ...cfg }, t: 0 };
   if (cfg.rest) beep(LONG_MS);
   go('run');
@@ -415,6 +422,7 @@ screen.addEventListener('click', e => {
       if (mode === 'menu') go('clock');
       else go('menu');
       break;
+    case 'last': run = null; chosen = true; slot = null; cfg = { ...lastTimer }; go('ready'); break;
     case 'new': run = null; chosen = true; slot = null; step = 0; go('edit'); break;
     case 'clear':
       mem[slot] = null;
@@ -436,6 +444,8 @@ $('#speed').addEventListener('change', e => { speed = +e.target.value; });
 $('#clearmem').addEventListener('click', () => {
   mem = Array(MEMORIES).fill(null);
   localStorage.removeItem(MEM_KEY);
+  lastTimer = null;
+  localStorage.removeItem(LAST_KEY);
   render();
 });
 

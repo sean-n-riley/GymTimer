@@ -21,7 +21,7 @@ When no timer is in use, the screen shows the current time as `HH:mm.ss`.
 ### Running a timer
 
 1. Tap the grey cog in the bottom right.
-2. Pick one of the three saved timers, or start a new one.
+2. Pick one of the three saved timers, the last timer, or start a new one. The last timer is the most recent timer started without being saved to a memory.
 3. For a new timer, step through duration, interval and rest. Saving it to one of the three memories is optional.
 4. Press the green play button to start the countdown.
 
