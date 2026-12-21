@@ -74,6 +74,8 @@
   }
   .top .date { color: var(--fg); font-size: 30px; white-space: pre; position: absolute; left: 50%; transform: translateX(-50%); }
   .top .count { display: flex; align-items: center; }
+  .cog.pause { right: 66px; }
+  .run .phase.paused { color: var(--fg); }
   .cog {
     position: absolute; right: 6px; bottom: 6px; width: 52px; height: 52px;
     padding: 5px; background: none;
@@ -182,6 +184,8 @@ let lastTimer = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
 let mem = Array.from({ length: MEMORIES }, (_, i) => JSON.parse(localStorage.getItem(MEM_KEY) || '[]')[i] || null);
 
 const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>`;
+const PAUSE = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--rest)"/><rect x="8" y="7" width="3" height="10" rx="0.5" fill="#fff"/><rect x="13" y="7" width="3" height="10" rx="0.5" fill="#fff"/></svg>`;
+const RESUME = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--play)"/><path d="M9.5 7 L17 12 L9.5 17 Z" fill="#fff"/></svg>`;
 const STOP = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--stop)"/><rect x="7.5" y="7.5" width="9" height="9" rx="1" fill="#fff"/></svg>`;
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
 
@@ -329,7 +333,7 @@ function render() {
   }
 
   h += mode === 'run'
-    ? `<button class="cog" data-act="stop" aria-label="Stop">${STOP}</button>`
+    ? `<button class="cog pause" data-act="pause" aria-label="${run.paused ? 'Resume' : 'Pause'}">${run.paused ? RESUME : PAUSE}</button><button class="cog" data-act="stop" aria-label="Stop">${STOP}</button>`
     : `<button class="cog" data-act="cog" aria-label="Settings">${COG}</button>`;
   screen.innerHTML = h;
   update();
@@ -356,10 +360,11 @@ function update() {
   }
   if (mode === 'run') {
     const p = phase();
-    if (el('phase').dataset.t !== String(p.work)) {
-      el('phase').dataset.t = String(p.work);
-      el('phase').textContent = p.work ? 'WORK' : 'REST';
-      el('phase').className = 'phase ' + (p.work ? 'work' : 'rest');
+    const label = run.paused ? 'PAUSED' : p.work ? 'WORK' : 'REST';
+    if (el('phase').dataset.t !== label) {
+      el('phase').dataset.t = label;
+      el('phase').textContent = label;
+      el('phase').className = 'phase ' + (run.paused ? 'paused' : p.work ? 'work' : 'rest');
     }
     const key = (p.work ? 'w' : 'r') + mmss(p.left);
     if (el('left').dataset.t !== key) {
@@ -431,6 +436,7 @@ screen.addEventListener('click', e => {
       chosen = false;
       go('menu');
       break;
+    case 'pause': run.paused = !run.paused; render(); break;
     case 'stop': run = null; go('clock'); break;
     case 'back': if (step > 0) { step--; render(); } else go('menu'); break;
     case 'next': if (step < FIELDS.length - 1) { step++; render(); } else go('ready'); break;
@@ -459,7 +465,7 @@ let last = performance.now();
 function tick(now) {
   const dt = Math.min(1, (now - last) / 1000);
   last = now;
-  if (run && mode !== 'done') {
+  if (run && !run.paused && mode !== 'done') {
     const prev = run.t;
     run.t = Math.min(run.cfg.duration, run.t + dt * speed);
     checkBeeps(prev, run.t);
