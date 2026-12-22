@@ -155,7 +155,7 @@ def back():
     part = part - cyl_x(bx1 - bx0, STYLUS_BORE, bx0, STYLUS_Y, STYLUS_Z)
     gx = stylus_end + USB_SIDE * (WALL + HEAD_DEPTH + 6)
     ring = cyl_x(2, STYLUS_BORE + 1, min(gx, gx + 2 * USB_SIDE), STYLUS_Y, STYLUS_Z) - cyl_x(4, STYLUS_GRIP, min(gx, gx + 2 * USB_SIDE) - 1, STYLUS_Y, STYLUS_Z)
-    part = part + (ring * span(sx0, sx1, -cav_h / 2 + 0.2, STRIP_TOP, STRIP_Z0, zi))
+    part = part + (ring ^ span(sx0, sx1, -cav_h / 2 + 0.2, STRIP_TOP, STRIP_Z0, zi))
     hx0, hx1 = x_range(stylus_end - USB_SIDE, stylus_end + USB_SIDE * HEAD_DEPTH)
     part = part - span(hx0, hx1, STYLUS_Y - HEAD_T / 2, STYLUS_Y + HEAD_T / 2, STYLUS_Z - HEAD_W / 2, STYLUS_Z + HEAD_W / 2)
 

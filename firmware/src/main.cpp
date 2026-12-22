@@ -18,6 +18,8 @@ constexpr int PIN_BATTERY = 34;
 constexpr int PIN_AUDIO = 26;
 constexpr int PIN_AUDIO_EN = 4;
 constexpr const char *TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
+constexpr uint8_t BRIGHT_FULL = 255;
+constexpr uint8_t BRIGHT_CLOCK = 80;
 
 class LGFX : public lgfx::LGFX_Device {
   lgfx::Panel_ST7796 panel;
@@ -567,6 +569,7 @@ void render() {
 void go(Mode m) {
   mode = m;
   if (m == CLOCK) chosen = false;
+  lcd.setBrightness(m == CLOCK ? BRIGHT_CLOCK : BRIGHT_FULL);
   render();
 }
 
@@ -806,7 +809,7 @@ void setup() {
 
   lcd.init();
   lcd.setRotation(1);
-  lcd.setBrightness(255);
+  lcd.setBrightness(BRIGHT_CLOCK);
   prefs.begin("gymtimer");
   loadMemories();
 
