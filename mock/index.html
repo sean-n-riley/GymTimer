@@ -22,6 +22,7 @@
     --led: #ff2414;
     --green-led: #39ff14;
     --cyan: #00e5ff;
+    --amber: #ffb300;
   }
   * { box-sizing: border-box; }
   body {
@@ -196,7 +197,7 @@ const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd
 const PAUSE = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--pause-muted)"/><rect x="8" y="7" width="3" height="10" rx="0.5" fill="#fff"/><rect x="13" y="7" width="3" height="10" rx="0.5" fill="#fff"/></svg>`;
 const RESUME = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--play-muted)"/><path d="M9.5 7 L17 12 L9.5 17 Z" fill="#fff"/></svg>`;
 const STOP = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--stop-muted)"/><rect x="7.5" y="7.5" width="9" height="9" rx="1" fill="#fff"/></svg>`;
-const battIcon = pct => `<svg viewBox="0 0 22 12" width="22" height="12"><rect x="0.75" y="0.75" width="18" height="10.5" rx="1.5" fill="none" stroke="var(--cyan)" stroke-width="1.5"/><rect x="19.5" y="3.5" width="2" height="5" rx="0.5" fill="var(--cyan)"/><rect x="2.5" y="2.5" width="${(14.5 * pct / 100).toFixed(2)}" height="7" fill="var(--cyan)"/></svg>`;
+const battIcon = pct => { const c = pct < 20 ? 'var(--amber)' : 'var(--cyan)'; return `<svg viewBox="0 0 22 12" width="22" height="12"><rect x="0.75" y="0.75" width="18" height="10.5" rx="1.5" fill="none" stroke="${c}" stroke-width="1.5"/><rect x="19.5" y="3.5" width="2" height="5" rx="0.5" fill="${c}"/><rect x="2.5" y="2.5" width="${(14.5 * pct / 100).toFixed(2)}" height="7" fill="${c}"/></svg>`; };
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
 
 const ALPHA = {
