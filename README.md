@@ -19,6 +19,7 @@ GymTimer sits on the wall or a shelf as a big red digital clock. Tap the cog, pi
 - [Look and feel](#look-and-feel)
 - [Trying the mock](#trying-the-mock)
 - [Hardware](#hardware)
+- [Case](#case)
 - [Repository layout](#repository-layout)
 
 ## At a glance
@@ -174,7 +175,7 @@ Memories are stored in the browser, so they survive a page reload.
 | 1 | Buzzer | Signals the start of each interval |
 | 1 | USB-C cable | Data-capable for flashing |
 | 1 | USB power supply | Charges the battery |
-| 1 | 3D-printed box | Dimensions to follow |
+| 1 | 3D-printed case | Cover, tray and stand, see [Case](#case) |
 
 <table>
   <tr>
@@ -189,6 +190,55 @@ Memories are stored in the browser, so they survive a page reload.
   </tr>
 </table>
 
+## Case
+
+Two printed parts and four screws. The screws go through the cover and the display's own mounting holes into heat-set inserts in the tray. The cover's front skin hides the board and the edges of the glass, so only the screen shows. The battery, speaker and stylus sit in the tray behind the display. Click a part name to turn the model in GitHub's 3D viewer.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/case/cover-front.png" alt="Cover, front" width="360"><br>
+      <a href="case/gymtimer_cover.stl"><b>Cover</b></a> (front)
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/case/cover-back.png" alt="Cover, back" width="360"><br>
+      <a href="case/gymtimer_cover.stl"><b>Cover</b></a> (back, glass pocket)
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/case/tray.png" alt="Tray" width="360"><br>
+      <a href="case/gymtimer_tray.stl"><b>Tray</b></a>
+    </td>
+    <td align="center">
+      <img src="docs/case/stand.png" alt="Desk stand" width="360"><br>
+      <a href="case/gymtimer_stand.stl"><b>Desk stand</b></a>
+    </td>
+  </tr>
+</table>
+
+| Part | Size | Print |
+|---|---|---|
+| Cover | 107.1 x 61.1 x 5.9 mm | Front face down |
+| Tray | 107.1 x 61.1 x 19.7 mm | Floor down |
+| Desk stand | 77.1 x 40.2 x 23 mm | Flat side down |
+
+Assembled, the case is 107.1 x 61.1 x 25.6 mm.
+
+**What else you need:** 4 Ruthex RX-M3S x 4.0 heat-set inserts and 4 M3 x 10 screws.
+
+**Assembly**
+
+1. Melt the inserts into the four corner bosses of the tray.
+2. Put the battery in the top of the tray, the speaker (cone down) in its corner fences over the grille, and plug both into the display.
+3. Lay the display face up on the bosses, with the USB-C port at the tray's opening.
+4. Put the cover on and screw it down through the display's corner holes.
+5. The stylus slides into the hole in the end of the tray, away from the USB-C port.
+
+The desk stand holds the case leaning back at 15 degrees. Stand the case on its long bottom edge in the slot.
+
+`case/make_case.py` builds the STLs and checks that the display, battery, speaker and stylus fit. `case/render_views.py` makes the pictures above. Both need `trimesh` and `manifold3d`.
+
 ## Repository layout
 
 | Path | Contents |
@@ -197,4 +247,5 @@ Memories are stored in the browser, so they survive a page reload.
 | `docs/screenshots/` | Screenshots used in this README |
 | `docs/parts/` | Photos of the hardware parts |
 | `firmware/` | PlatformIO project (to come) |
-| `case/` | 3D-printed box (to come) |
+| `case/` | 3D-printed case: STLs and the scripts that build them |
+| `docs/case/` | Pictures of the case parts used in this README |
