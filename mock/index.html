@@ -81,6 +81,7 @@
   .top .count { display: flex; align-items: center; }
   .batt { position: absolute; left: 101px; top: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; color: var(--cyan); font-size: 14px; }
   .batt svg { display: block; }
+  .batt.low { color: var(--amber); }
   .batt.edge { left: 10px; transform: none; }
   .cog.pause { right: 54px; }
   .run .phase.paused { color: var(--fg); }
@@ -368,7 +369,8 @@ function update() {
   }
   if (el('tbatt') && el('tbatt').dataset.t !== String(battery)) {
     el('tbatt').dataset.t = battery;
-    el('tbatt').innerHTML = battIcon(battery) + nums(`${battery}%`, 16, '--cyan');
+    el('tbatt').classList.toggle('low', battery < 20);
+    el('tbatt').innerHTML = battIcon(battery) + nums(`${battery}%`, 16, battery < 20 ? '--amber' : '--cyan');
   }
   const count = mmss(run ? run.cfg.duration - run.t : chosen ? cfg.duration : 0).padStart(5, '0');
   if (el('tcount') && el('tcount').dataset.t !== count) {
