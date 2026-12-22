@@ -4,44 +4,54 @@ import numpy as np
 import trimesh
 from manifold3d import CrossSection, Manifold
 
+# Two parts held by four M3 screws through the CYD's own mounting holes
+# (same idea as the "3.5 CYD Case for Halehound" by Jost):
+#   cover - front bezel; its front skin covers the glass edges and the board, screw heads recessed in front
+#   tray  - walls round the PCB, battery, speaker and stylus; Ruthex inserts in the corner bosses the PCB sits on
 # Board: LCDWiki E32R35T (3.5" ESP32-32E, resistive touch), drawing E32R35T_Size.pdf
+
 PCB_W = 101.5
 PCB_H = 55.5
+PCB_T = 1.6
 HOLE_PITCH_X = 94.5
 HOLE_PITCH_Y = 47.9
+GLASS_W = 84.36
+GLASS_H = 55.0
 STACK = 4.2           # touch glass + LCD + tape, in front of the PCB
-PCB_T = 1.6
 SMD = 5.1             # tallest part on the back of the PCB
 WINDOW_W = 74.4       # LCD active area 73.44 x 48.96 plus a little
 WINDOW_H = 50.0
 WINDOW_SHIFT = 2.35   # active area sits 2.35 mm further from the USB end than the PCB centre
 USB_SIDE = 1          # +1: USB-C at +X end, -1: at -X end
 
-CLEARANCE = 0.5
+CLEARANCE = 0.3
+WALL = 2.5
+CORNER_R = 4.0
+SKIN = 1.6            # cover front skin
+GLASS_FIT = 0.4
 GLASS_GAP = 0.1
-WALL = 2.0
-FRONT = 2.0
-DEPTH = 24.0          # front face to the rim the back sits on
-END_GAP = 7.6         # extra room at each end of the board for the corner columns
+CHAMFER = 1.0
+
+SCREW_D = 3.4
+HEAD_D = 6.2
+HEAD_DEPTH = 3.0
 
 # Ruthex RX-M3S x 4.0: 4.0 mm hole, 5 mm deep minimum, 1.6 mm wall minimum
 INSERT_D = 4.0
 INSERT_DEPTH = 6.0
-BOSS_D = 7.6
-SCREW_D = 3.4
-CSK_D = 6.6
-COL_Y = 15.0
+BOSS_D = 7.8           # meets the end wall, so it fuses into it
 
 USB_W = 13.0
-USB_H = 7.5
+USB_H = 7.0
 
-BACK_T = 5.0
+FLOOR = 2.0
+BAT_SPACE = 10.6      # battery is 10 mm thick
 
-# Battery 68 x 37 x 10, speaker Waveshare 2030 type B 30 x 20 x 6.8
+# Battery 68 x 37 x 10, speaker Waveshare 2030 type B 30 x 20 x 6.8 (cone towards the floor)
 BAT_L, BAT_W = 68.0, 37.0
 SPK_L, SPK_W = 30.0, 20.0
 FENCE_T = 1.2
-FENCE_H = 4.0
+FENCE_H = 3.0
 GRILLE_D = 2.2
 GRILLE_PITCH = 3.2
 
@@ -49,40 +59,37 @@ GRILLE_PITCH = 3.2
 STYLUS_BORE = 5.6
 STYLUS_GRIP = 5.2
 STYLUS_LEN = 82.0
+STYLUS_Y = -14.5
 HEAD_W = 8.8
 HEAD_T = 4.6
-HEAD_DEPTH = 8.0
-STRIP_Z0 = 16.0
-STRIP_TOP = -19.5
-STYLUS_Y = -23.9
-STYLUS_Z = 21.5
-
-# Wall mount: dovetail channel in the back, rail screwed to the wall
-DT_NARROW = 10.0
-DT_WIDE = 14.0
-DT_DEPTH = 3.0
-DT_TOP = 12.0
-RAIL_LEN = 40.0
-RAIL_FIT = 0.3
-RAIL_STANDOFF = 3.0
-WALL_SCREW_D = 4.2
-WALL_CSK_D = 8.4
+HEAD_DEPTH_IN = 8.0
 
 STAND_TILT = 15.0
 STAND_BASE = 3.0
-STAND_LIP = 4.5
+STAND_LIP = 3.5
 STAND_BACK = 20.0
 SLOT_CLEARANCE = 0.6
 
 OUT = Path(__file__).parent
 
-cav_w = PCB_W + 2 * CLEARANCE + 2 * END_GAP
-cav_h = PCB_H + 2 * CLEARANCE
-outer_w = cav_w + 2 * WALL
-outer_h = cav_h + 2 * WALL
-col_x = PCB_W / 2 + CLEARANCE + 0.2 + BOSS_D / 2
-pcb_z = FRONT + STACK + GLASS_GAP
-stylus_end = -USB_SIDE * outer_w / 2
+in_w = PCB_W + 2 * CLEARANCE
+in_h = PCB_H + 2 * CLEARANCE
+outer_w = in_w + 2 * WALL
+outer_h = in_h + 2 * WALL
+cover_t = SKIN + STACK + GLASS_GAP
+z_mid = cover_t                       # PCB front face
+z_smd = z_mid + PCB_T + SMD + 0.4     # behind the tallest part on the PCB
+total_t = z_smd + BAT_SPACE + FLOOR
+holes = [(sx * HOLE_PITCH_X / 2, sy * HOLE_PITCH_Y / 2) for sx in (-1, 1) for sy in (-1, 1)]
+end_x = -USB_SIDE * outer_w / 2   # stylus end (away from the USB-C port)
+
+
+def rounded(w, h, r):
+    return CrossSection.square((w - 2 * r, h - 2 * r), center=True).offset(r, quality=48)
+
+
+def slab(w, h, r, t, z0=0.0):
+    return Manifold.extrude(rounded(w, h, r), t).translate((0, 0, z0))
 
 
 def box(x, y, z, cx=0.0, cy=0.0, z0=0.0):
@@ -90,6 +97,7 @@ def box(x, y, z, cx=0.0, cy=0.0, z0=0.0):
 
 
 def span(x0, x1, y0, y1, z0, z1):
+    x0, x1 = min(x0, x1), max(x0, x1)
     return Manifold.cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
 
 
@@ -101,132 +109,167 @@ def cyl_x(length, d, x0, y, z, n=48):
     return Manifold.cylinder(length, d / 2, d / 2, n).rotate((0, 90, 0)).translate((x0, y, z))
 
 
-def x_range(a, b):
-    return (min(a, b), max(a, b))
+def outline(t, z0):
+    return slab(outer_w, outer_h, CORNER_R, t, z0)
 
 
-def frame():
-    body = box(outer_w, outer_h, DEPTH)
-    cavity = box(cav_w, cav_h, DEPTH, z0=FRONT)
-    window = box(WINDOW_W, WINDOW_H, FRONT + 2, cx=-USB_SIDE * WINDOW_SHIFT, z0=-1)
-    shell = body - cavity - window
-
-    boss_h = STACK + GLASS_GAP
-    hole_depth = boss_h + FRONT - 1.0
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * HOLE_PITCH_X / 2, sy * HOLE_PITCH_Y / 2
-            shell = shell + cyl_z(boss_h, BOSS_D, x, y, FRONT)
-            shell = shell - cyl_z(hole_depth + 1, INSERT_D, x, y, FRONT + boss_h - hole_depth)
-
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * col_x, sy * COL_Y
-            shell = shell + cyl_z(DEPTH - FRONT, BOSS_D, x, y, FRONT)
-            shell = shell - cyl_z(INSERT_DEPTH + 1, INSERT_D, x, y, DEPTH - INSERT_DEPTH)
-
-    usb_x = USB_SIDE * (outer_w / 2 - WALL / 2)
-    usb_z = pcb_z + PCB_T + 1.6
+def usb_cut():
+    x = USB_SIDE * (outer_w / 2 - WALL / 2)
+    z = z_mid + PCB_T + 1.6
     r = USB_H / 2
-    slot = box(WALL + 2, USB_W - USB_H, USB_H, cx=usb_x, z0=usb_z - r)
+    cut = box(WALL + 4, USB_W - USB_H, USB_H, cx=x, z0=z - r)
     for sy in (-1, 1):
-        slot = slot + cyl_x(WALL + 2, USB_H, usb_x - WALL / 2 - 1, sy * (USB_W - USB_H) / 2, usb_z)
-    shell = shell - slot
-
-    nx0, nx1 = x_range(stylus_end, stylus_end + USB_SIDE * (WALL + 1))
-    shell = shell - span(nx0 - 1, nx1, -cav_h / 2 - 0.01, STRIP_TOP + 0.2, STRIP_Z0 - 0.2, DEPTH + 1)
-    return shell
+        cut = cut + cyl_x(WALL + 4, USB_H, x - WALL / 2 - 2, sy * (USB_W - USB_H) / 2, z)
+    return cut
 
 
-def dovetail(narrow, wide, depth, length, y0):
-    # trapezoid in x/z: narrow at z=0 (outer face), wide at z=depth; extruded along +y from y0
-    cs = CrossSection([[(-narrow / 2, 0), (narrow / 2, 0), (wide / 2, depth), (-wide / 2, depth)]])
-    return Manifold.extrude(cs, length).rotate((90, 0, 0)).translate((0, y0 + length, 0))
+def cover():
+    part = outline(cover_t, 0)
+    wx = -USB_SIDE * WINDOW_SHIFT
+    sx = (WINDOW_W + 2 * CHAMFER) / WINDOW_W
+    sy = (WINDOW_H + 2 * CHAMFER) / WINDOW_H
+    win = Manifold.extrude(rounded(WINDOW_W, WINDOW_H, 1.0), CHAMFER, scale_top=(sx, sy)).mirror((0, 0, 1)).translate((wx, 0, CHAMFER))
+    part = part - win - box(WINDOW_W, WINDOW_H, cover_t, cx=wx, z0=CHAMFER - 0.01)
+    part = part - box(GLASS_W + 2 * GLASS_FIT, GLASS_H + 2 * GLASS_FIT, cover_t, z0=SKIN)
+    for x, y in holes:
+        part = part - cyl_z(cover_t + 2, SCREW_D, x, y, -1)
+        part = part - cyl_z(HEAD_DEPTH + 1, HEAD_D, x, y, -1)
+    return part - usb_cut()
 
 
-def back():
-    # Built in assembly coordinates: outer face at z = DEPTH + BACK_T, inner face at z = DEPTH.
-    zi, zo = DEPTH, DEPTH + BACK_T
-    part = box(outer_w, outer_h, BACK_T, z0=zi)
+def tray_layout():
+    bat_x0 = -USB_SIDE * (HOLE_PITCH_X / 2 - BOSS_D / 2 - 0.4)
+    bat_x1 = bat_x0 + USB_SIDE * (BAT_L + 0.6)
+    bat_y1 = in_h / 2
+    bat_y0 = bat_y1 - BAT_W - 0.6
+    spk_x0 = bat_x1 + USB_SIDE * 2.0
+    spk_x1 = spk_x0 + USB_SIDE * (SPK_W + 0.4)
+    spk_y1 = HOLE_PITCH_Y / 2 - BOSS_D / 2 - 0.2
+    spk_y0 = spk_y1 - SPK_L - 0.4
+    sz = total_t - FLOOR - 4.0
+    return bat_x0, bat_x1, bat_y0, bat_y1, spk_x0, spk_x1, spk_y0, spk_y1, sz
 
-    sx0, sx1 = x_range(stylus_end, stylus_end + USB_SIDE * (WALL + STYLUS_LEN + 2))
-    part = part + span(sx0, sx1, -cav_h / 2 + 0.2, STRIP_TOP, STRIP_Z0, zi + 0.01)
-    bx0, bx1 = x_range(stylus_end - USB_SIDE, stylus_end + USB_SIDE * STYLUS_LEN)
-    part = part - cyl_x(bx1 - bx0, STYLUS_BORE, bx0, STYLUS_Y, STYLUS_Z)
-    gx = stylus_end + USB_SIDE * (WALL + HEAD_DEPTH + 6)
-    ring = cyl_x(2, STYLUS_BORE + 1, min(gx, gx + 2 * USB_SIDE), STYLUS_Y, STYLUS_Z) - cyl_x(4, STYLUS_GRIP, min(gx, gx + 2 * USB_SIDE) - 1, STYLUS_Y, STYLUS_Z)
-    part = part + (ring ^ span(sx0, sx1, -cav_h / 2 + 0.2, STRIP_TOP, STRIP_Z0, zi))
-    hx0, hx1 = x_range(stylus_end - USB_SIDE, stylus_end + USB_SIDE * HEAD_DEPTH)
-    part = part - span(hx0, hx1, STYLUS_Y - HEAD_T / 2, STYLUS_Y + HEAD_T / 2, STYLUS_Z - HEAD_W / 2, STYLUS_Z + HEAD_W / 2)
 
-    bat_x1 = -USB_SIDE * (col_x - BOSS_D / 2 - 0.3)
-    bat_x0 = bat_x1 + USB_SIDE * (BAT_L + 0.6)
-    bx0, bx1 = x_range(bat_x0, bat_x1)
-    bat_y0 = STRIP_TOP + 0.2
-    bat_y1 = bat_y0 + BAT_W + 0.6
-    mid = (bx0 + bx1) / 2
-    part = part + span(mid - 12, mid + 12, bat_y1, bat_y1 + FENCE_T, zi - FENCE_H, zi + 0.01)
+def tray():
+    zf = total_t - FLOOR          # inner face of the floor
+    zb = z_mid + PCB_T            # boss tops: the PCB back sits on them
+    part = outline(total_t - z_mid, z_mid) - box(in_w, in_h, zf - z_mid + 1, z0=z_mid - 1)
 
-    spk_gap = 2.0
-    s_in = bat_x0 + USB_SIDE * spk_gap
-    s_out = s_in + USB_SIDE * (SPK_L + 0.4)
-    sx0, sx1 = x_range(s_in, s_out)
-    sy0 = STRIP_TOP + 0.6
-    sy1 = sy0 + SPK_W + 0.4
-    fence = span(sx0 - FENCE_T, sx1 + FENCE_T, sy0 - FENCE_T, sy1 + FENCE_T, zi - FENCE_H, zi + 0.01)
-    fence = fence - span(sx0, sx1, sy0, sy1, zi - FENCE_H - 1, zi + 1)
-    fence = fence - span(sx0 + 5, sx1 - 5, sy0 - FENCE_T - 1, sy1 + FENCE_T + 1, zi - FENCE_H - 1, zi + 1)
+    for x, y in holes:
+        part = part + cyl_z(zf - zb + 0.01, BOSS_D, x, y, zb)
+        part = part - cyl_z(INSERT_DEPTH + 1, INSERT_D, x, y, zb - 1)
+
+    bat_x0, bat_x1, bat_y0, bat_y1, spk_x0, spk_x1, spk_y0, spk_y1, sz = tray_layout()
+
+    # stylus: bore in a block along the lower edge, opening in the end wall away from the USB-C port
+    bx_in = end_x + USB_SIDE * (WALL + STYLUS_LEN + 1.5)
+    block = span(end_x, bx_in, STYLUS_Y - 4.0, STYLUS_Y + 4.0, sz - 4.0, zf + 0.01)
+    part = part + block
+    bore0 = min(end_x - USB_SIDE, end_x + USB_SIDE * STYLUS_LEN)
+    part = part - cyl_x(STYLUS_LEN + 1, STYLUS_BORE, bore0, STYLUS_Y, sz)
+    gx = end_x + USB_SIDE * (WALL + HEAD_DEPTH_IN + 6)
+    g0 = min(gx, gx + 2 * USB_SIDE)
+    ring = cyl_x(2, STYLUS_BORE + 1, g0, STYLUS_Y, sz) - cyl_x(4, STYLUS_GRIP, g0 - 1, STYLUS_Y, sz)
+    part = part + (ring ^ block)
+    part = part - span(end_x - USB_SIDE, end_x + USB_SIDE * HEAD_DEPTH_IN, STYLUS_Y - HEAD_T / 2, STYLUS_Y + HEAD_T / 2,
+                       sz - HEAD_W / 2, sz + HEAD_W / 2)
+
+    # battery: rib along its lower edge
+    mid = (bat_x0 + bat_x1) / 2
+    part = part + span(mid - 15, mid + 15, bat_y0 - FENCE_T, bat_y0, zf - FENCE_H, zf + 0.01)
+
+    # speaker: corner fences and grille in the floor
+    fx0, fx1 = min(spk_x0, spk_x1), max(spk_x0, spk_x1)
+    fence = span(fx0 - FENCE_T, fx1 + FENCE_T, spk_y0 - FENCE_T, spk_y1, zf - FENCE_H, zf + 0.01)
+    fence = fence - span(fx0, fx1, spk_y0, spk_y1 + 1, zf - FENCE_H - 1, zf + 1)
+    fence = fence - span(fx0 - FENCE_T - 1, fx1 + FENCE_T + 1, spk_y0 + 5, spk_y1 - 5, zf - FENCE_H - 1, zf + 1)
+    fence = fence - span(fx0 + 4, fx1 - 4, spk_y0 - FENCE_T - 1, spk_y0 + 1, zf - FENCE_H - 1, zf + 1)
     part = part + fence
-    cx, cy = (sx0 + sx1) / 2, (sy0 + sy1) / 2
-    for i in range(-4, 5):
-        for j in range(-3, 4):
-            x = cx + i * GRILLE_PITCH + (j % 2) * GRILLE_PITCH / 2
-            y = cy + j * GRILLE_PITCH * 0.866
-            if ((x - cx) / 11) ** 2 + ((y - cy) / 6.5) ** 2 <= 1:
-                part = part - cyl_z(BACK_T + 2, GRILLE_D, x, y, zi - 1, 24)
-
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * col_x, sy * COL_Y
-            part = part - cyl_z(BACK_T + 2, SCREW_D, x, y, zi - 1)
-            csk_h = (CSK_D - SCREW_D) / 2
-            part = part - Manifold.cylinder(csk_h + 0.01, SCREW_D / 2, CSK_D / 2, 48).translate((x, y, zo - csk_h))
-
-    channel = dovetail(DT_NARROW, DT_WIDE, DT_DEPTH, DT_TOP + outer_h / 2 + 1, -outer_h / 2 - 1)
-    part = part - channel.mirror((0, 0, 1)).translate((0, 0, zo))
-    return part
+    cx, cy = (fx0 + fx1) / 2, (spk_y0 + spk_y1) / 2
+    for i in range(-3, 4):
+        for j in range(-5, 6):
+            x = cx + i * GRILLE_PITCH * 0.866
+            y = cy + j * GRILLE_PITCH + (i % 2) * GRILLE_PITCH / 2
+            if ((x - cx) / 6.5) ** 2 + ((y - cy) / 11) ** 2 <= 1:
+                part = part - cyl_z(FLOOR + 2, GRILLE_D, x, y, zf - 1, 24)
+    return part - usb_cut()
 
 
-def rail():
-    n, w = DT_NARROW - 2 * RAIL_FIT, DT_WIDE - 2 * RAIL_FIT
-    h = DT_DEPTH - 0.2
-    body = box(n, RAIL_LEN, RAIL_STANDOFF) + dovetail(n, w, h, RAIL_LEN, -RAIL_LEN / 2).translate((0, 0, RAIL_STANDOFF))
-    top = RAIL_STANDOFF + h
-    for y in (-RAIL_LEN / 4, RAIL_LEN / 4):
-        body = body - cyl_z(top + 2, WALL_SCREW_D, 0, y, -1)
-        csk_h = (WALL_CSK_D - WALL_SCREW_D) / 2
-        body = body - Manifold.cylinder(csk_h + 0.01, WALL_SCREW_D / 2, WALL_CSK_D / 2, 48).translate((0, y, top - csk_h))
-    return body
+def stand_layout():
+    length = outer_w - 30
+    slot_w = total_t + SLOT_CLEARANCE
+    lip_d = 4.0
+    back_d = 10.0
+    stand_depth = lip_d + slot_w + back_d
+    slot_y = -stand_depth / 2 + lip_d + slot_w / 2
+    rise = slot_w / 2 * np.sin(np.radians(STAND_TILT))
+    return length, slot_w, lip_d, back_d, stand_depth, slot_y, rise
 
 
 def stand():
-    length = outer_w - 30
-    slot_w = DEPTH + BACK_T + SLOT_CLEARANCE
-    lip_d = 4.0
-    back_d = 6.0
-    stand_depth = lip_d + slot_w + back_d
-    base = box(length, stand_depth, STAND_BASE)
-    lip = box(length, lip_d, STAND_LIP, cy=-stand_depth / 2 + lip_d / 2)
-    rear = box(length, back_d, STAND_BACK, cy=stand_depth / 2 - back_d / 2)
+    # The slot floor is square to the case, so the case sits flat on it; the floor is
+    # STAND_BASE thick at its lowest (rear) edge, so the stand stays one piece.
+    length, slot_w, lip_d, back_d, stand_depth, slot_y, rise = stand_layout()
+    base = box(length, stand_depth, STAND_BASE + 2 * rise)
+    lip = box(length, lip_d, STAND_BASE + 2 * rise + STAND_LIP, cy=-stand_depth / 2 + lip_d / 2)
+    rear = box(length, back_d, STAND_BASE + STAND_BACK, cy=stand_depth / 2 - back_d / 2)
     body = base + lip + rear
-    slot_y = -stand_depth / 2 + lip_d + slot_w / 2
-    slot = box(length + 2, slot_w, 80).rotate((-STAND_TILT, 0, 0)).translate((0, slot_y, STAND_BASE))
+    slot = box(length + 2, slot_w, 100).rotate((-STAND_TILT, 0, 0)).translate((0, slot_y, STAND_BASE + rise))
     return body - slot
 
 
 def to_mesh(m):
     mesh = m.to_mesh()
     return trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3], faces=np.asarray(mesh.tri_verts))
+
+
+def pieces(m):
+    return len(to_mesh(m).split(only_watertight=False))
+
+
+def check(parts):
+    ok = True
+    bat_x0, bat_x1, bat_y0, bat_y1, spk_x0, spk_x1, spk_y0, spk_y1, sz = tray_layout()
+    zf = total_t - FLOOR
+    smd = box(PCB_W, PCB_H, SMD, z0=z_mid + PCB_T)
+    for x, y in holes:
+        smd = smd - cyl_z(SMD + 2, BOSS_D + 0.4, x, y, z_mid)
+    s0 = min(end_x + USB_SIDE * HEAD_DEPTH_IN, end_x + USB_SIDE * STYLUS_LEN)
+    dummies = {
+        "glass": box(GLASS_W, GLASS_H, STACK, z0=SKIN),
+        "pcb": box(PCB_W, PCB_H, PCB_T, z0=z_mid),
+        "smd": smd,
+        "battery": span(bat_x0 + 0.3 * USB_SIDE, bat_x1 - 0.3 * USB_SIDE, bat_y0 + 0.3, bat_y1 - 0.3, zf - 10.0, zf),
+        "speaker": span(spk_x0 + 0.2 * USB_SIDE, spk_x1 - 0.2 * USB_SIDE, spk_y0 + 0.2, spk_y1 - 0.2, zf - 6.8, zf),
+        "stylus": cyl_x(STYLUS_LEN - HEAD_DEPTH_IN - 1, 5.0, s0, STYLUS_Y, sz),
+    }
+    for name, d in dummies.items():
+        for pname, p in parts.items():
+            v = (d ^ p).volume()
+            if v > 0.01:
+                ok = False
+                print(f"CLASH {name} x {pname}: {v:.2f} mm3")
+    names = list(parts)
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            v = (parts[names[i]] ^ parts[names[j]]).volume()
+            if v > 0.01:
+                ok = False
+                print(f"CLASH {names[i]} x {names[j]}: {v:.2f} mm3")
+    for name, p in parts.items():
+        n = pieces(p)
+        if n != 1:
+            ok = False
+            print(f"{name} is {n} pieces")
+    print("fit check", "ok" if ok else "FAILED")
+
+
+def stand_check(st):
+    length, slot_w, lip_d, back_d, stand_depth, slot_y, rise = stand_layout()
+    case = box(length - 2, total_t, outer_h).rotate((-STAND_TILT, 0, 0)).translate((0, slot_y, STAND_BASE + rise + 0.01))
+    v = (case ^ st).volume()
+    n = pieces(st)
+    print(f"stand: {n} piece(s), case overlap {v:.2f} mm3", "ok" if n == 1 and v < 0.01 else "FAILED")
 
 
 def save(m, name):
@@ -236,43 +279,13 @@ def save(m, name):
     print(name, tm.bounds.round(2).tolist())
 
 
-def check(frame_m, back_m):
-    z_smd = pcb_z + PCB_T + SMD
-    parts = {
-        "glass": box(84.4, 55.0, STACK, z0=FRONT),
-        "pcb": box(PCB_W, PCB_H, PCB_T, z0=pcb_z),
-        "smd": box(PCB_W - 8, PCB_H, SMD, z0=pcb_z + PCB_T),
-        "battery": None,
-        "speaker": None,
-    }
-    bat_x1 = -USB_SIDE * (col_x - BOSS_D / 2 - 0.3)
-    bat_x0 = bat_x1 + USB_SIDE * BAT_L
-    bx0, bx1 = x_range(bat_x0, bat_x1)
-    parts["battery"] = span(bx0, bx1, STRIP_TOP + 0.3, STRIP_TOP + 0.3 + BAT_W, z_smd + 0.3, z_smd + 10.3)
-    s_in = bat_x1 + USB_SIDE * (BAT_L + 0.6 + 2.0)
-    sx0, sx1 = x_range(s_in, s_in + USB_SIDE * SPK_L)
-    sy0 = STRIP_TOP + 0.8
-    parts["speaker"] = span(sx0 + 0.2, sx1 + 0.2, sy0, sy0 + SPK_W, DEPTH - 6.8, DEPTH)
-    ok = True
-    for name, p in parts.items():
-        for pname, part in (("frame", frame_m), ("back", back_m)):
-            v = (p ^ part).volume()
-            if v > 0.01:
-                ok = False
-                print(f"CLASH {name} x {pname}: {v:.2f} mm3")
-    v = (frame_m ^ back_m).volume()
-    if v > 0.01:
-        ok = False
-        print(f"CLASH frame x back: {v:.2f} mm3")
-    print("fit check", "ok" if ok else "FAILED")
-
-
 if __name__ == "__main__":
-    f = frame()
-    b = back()
-    check(f, b)
-    print(f"case {outer_w:.1f} x {outer_h:.1f} x {DEPTH + BACK_T:.1f} mm")
-    save(f, "gymtimer_frame.stl")
-    save(b.rotate((180, 0, 0)).translate((0, 0, DEPTH + BACK_T)), "gymtimer_back.stl")
-    save(stand(), "gymtimer_stand.stl")
-    save(rail(), "gymtimer_wall_rail.stl")
+    c, t = cover(), tray()
+    check({"cover": c, "tray": t})
+    screw = (cover_t - HEAD_DEPTH) + PCB_T + INSERT_DEPTH - 0.5
+    print(f"case {outer_w:.1f} x {outer_h:.1f} x {total_t:.1f} mm, screws M3 x {screw:.1f} (use the nearest stock length at or below)")
+    save(c, "gymtimer_cover.stl")
+    save(t.rotate((180, 0, 0)).translate((0, 0, total_t)), "gymtimer_tray.stl")
+    st = stand()
+    stand_check(st)
+    save(st, "gymtimer_stand.stl")
