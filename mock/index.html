@@ -78,9 +78,8 @@
   }
   .top .date { color: var(--fg); font-size: 30px; white-space: pre; position: absolute; left: 50%; transform: translateX(-50%); }
   .top .count { display: flex; align-items: center; }
-  .top .lead { display: flex; align-items: center; gap: 14px; }
-  .top .batt { display: flex; align-items: center; gap: 4px; color: var(--cyan); font-size: 14px; }
-  .top .batt svg { display: block; }
+  .batt { position: absolute; left: 10px; bottom: 4px; display: flex; align-items: center; gap: 4px; color: var(--cyan); font-size: 14px; }
+  .batt svg { display: block; }
   .cog.pause { right: 54px; }
   .run .phase.paused { color: var(--fg); }
   .cog {
@@ -306,7 +305,7 @@ function go(m) { mode = m; if (m === 'clock') chosen = false; render(); }
 
 function render() {
   let h = '';
-  if (mode !== 'clock') h += `<div class="top"><span class="lead"><span id="tclock"></span><span class="batt" id="tbatt"></span></span><span class="date" id="tdate"></span><span class="count" id="tcount"></span></div>`;
+  if (mode !== 'clock') h += `<div class="top"><span id="tclock"></span><span class="date" id="tdate"></span><span class="count" id="tcount"></span></div>`;
 
   if (mode === 'clock') {
     h += `<div class="top"><span class="date" id="tdate"></span></div>`;
@@ -343,6 +342,7 @@ function render() {
     h += `<div class="done"><div class="big">Done</div><div class="sub">${nums(summary(run.cfg), 24)}</div></div>`;
   }
 
+  if (['clock', 'menu', 'run', 'done'].includes(mode)) h += `<div class="batt" id="tbatt"></div>`;
   h += mode === 'run'
     ? `<button class="cog pause" data-act="pause" aria-label="${run.paused ? 'Resume' : 'Pause'}">${run.paused ? RESUME : PAUSE}</button><button class="cog" data-act="stop" aria-label="Stop">${STOP}</button>`
     : `<button class="cog" data-act="cog" aria-label="Settings">${COG}</button>`;
