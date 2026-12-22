@@ -17,7 +17,7 @@
 constexpr int PIN_BATTERY = 34;
 constexpr int PIN_AUDIO = 26;
 constexpr int PIN_AUDIO_EN = 4;
-constexpr const char *TZ_INFO = "SAST-2";
+constexpr const char *TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
 
 class LGFX : public lgfx::LGFX_Device {
   lgfx::Panel_ST7796 panel;
