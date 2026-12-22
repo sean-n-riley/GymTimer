@@ -81,6 +81,7 @@
   .top .count { display: flex; align-items: center; }
   .batt { position: absolute; left: 101px; top: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; color: var(--cyan); font-size: 14px; }
   .batt svg { display: block; }
+  .batt.edge { left: 10px; transform: none; }
   .cog.pause { right: 54px; }
   .run .phase.paused { color: var(--fg); }
   .cog {
@@ -343,7 +344,7 @@ function render() {
     h += `<div class="done"><div class="big">Done</div><div class="sub">${nums(summary(run.cfg), 24)}</div></div>`;
   }
 
-  h += `<div class="batt" id="tbatt"></div>`;
+  h += `<div class="batt${mode === 'clock' ? ' edge' : ''}" id="tbatt"></div>`;
   h += mode === 'run'
     ? `<button class="cog pause" data-act="pause" aria-label="${run.paused ? 'Resume' : 'Pause'}">${run.paused ? RESUME : PAUSE}</button><button class="cog" data-act="stop" aria-label="Stop">${STOP}</button>`
     : `<button class="cog" data-act="cog" aria-label="Settings">${COG}</button>`;
