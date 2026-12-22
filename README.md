@@ -169,11 +169,38 @@ Memories are stored in the browser, so they survive a page reload.
 
 | Qty | Part | Notes |
 |---|---|---|
-| 1 | ESP32 Cheap Yellow Display, 3.5" | ESP32 with a built-in 480x320 TFT touch screen |
+| 1 | ESP32 Cheap Yellow Display, 3.5" | ESP32-32E with a built-in 480x320 TFT resistive touch screen |
+| 1 | LiPo battery, 3.7 V 3000 mAh (11.1 Wh) | MakerFocus, 2-pin connector |
+| 1 | HW-373 charger module | TP4056 LiPo charger with USB-C input and battery protection |
+| 1 | MT3608 boost converter (HW-045) | Adjustable step-up, set to 5 V to power the display from the battery |
 | 1 | Buzzer | Signals the start of each interval |
-| 1 | USB cable | Data-capable for flashing |
-| 1 | USB power supply | |
+| 1 | USB-C cable | Data-capable for flashing |
+| 1 | USB power supply | Charges the battery |
 | 1 | 3D-printed box | Dimensions to follow |
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/parts/esp32-cyd.jpeg" alt="ESP32 Cheap Yellow Display" width="360"><br>
+      <b>ESP32 Cheap Yellow Display, 3.5"</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/parts/battery.jpeg" alt="LiPo battery" width="360"><br>
+      <b>LiPo battery, 3.7 V 3000 mAh</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/parts/hw-373.jpeg" alt="HW-373 charger module" width="360"><br>
+      <b>HW-373 charger module</b>
+    </td>
+    <td align="center">
+      <img src="docs/parts/mt3608-front.jpeg" alt="MT3608 boost converter, front" width="360"><br>
+      <img src="docs/parts/mt3608-back.jpeg" alt="MT3608 boost converter, back" width="360"><br>
+      <b>MT3608 boost converter</b>
+    </td>
+  </tr>
+</table>
 
 ## Repository layout
 
@@ -181,5 +208,6 @@ Memories are stored in the browser, so they survive a page reload.
 |---|---|
 | `mock/` | Browser mock of the screen |
 | `docs/screenshots/` | Screenshots used in this README |
+| `docs/parts/` | Photos of the hardware parts |
 | `firmware/` | PlatformIO project (to come) |
 | `case/` | 3D-printed box (to come) |
