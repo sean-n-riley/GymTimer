@@ -21,6 +21,7 @@
     --play-muted: #3d7f50;
     --led: #ff2414;
     --green-led: #39ff14;
+    --cyan: #00e5ff;
   }
   * { box-sizing: border-box; }
   body {
@@ -77,6 +78,9 @@
   }
   .top .date { color: var(--fg); font-size: 30px; white-space: pre; position: absolute; left: 50%; transform: translateX(-50%); }
   .top .count { display: flex; align-items: center; }
+  .top .lead { display: flex; align-items: center; gap: 14px; }
+  .top .batt { display: flex; align-items: center; gap: 4px; color: var(--cyan); font-size: 14px; }
+  .top .batt svg { display: block; }
   .cog.pause { right: 54px; }
   .run .phase.paused { color: var(--fg); }
   .cog {
@@ -150,6 +154,7 @@
       <select id="speed"><option value="1">1x</option><option value="10">10x</option><option value="60">60x</option></select>
     </label>
     <label><input type="checkbox" id="sound" checked> Buzzer sound</label>
+    <label>Battery <input type="range" id="battery" min="0" max="100" value="87"> <span id="battval">87%</span></label>
     <button id="clearmem" style="color:#222;background:#eee;padding:4px 10px">Clear memories</button>
   </div>
   <div class="stage" id="stage">
@@ -183,6 +188,7 @@ let run = null;
 let speed = 1;
 let slot = null;
 let chosen = false;
+let battery = 87;
 const MEMORIES = 3;
 let lastTimer = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
 let mem = Array.from({ length: MEMORIES }, (_, i) => JSON.parse(localStorage.getItem(MEM_KEY) || '[]')[i] || null);
@@ -191,6 +197,7 @@ const COG = `<svg viewBox="0 0 24 24"><path fill="var(--cog)" fill-rule="evenodd
 const PAUSE = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--pause-muted)"/><rect x="8" y="7" width="3" height="10" rx="0.5" fill="#fff"/><rect x="13" y="7" width="3" height="10" rx="0.5" fill="#fff"/></svg>`;
 const RESUME = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--play-muted)"/><path d="M9.5 7 L17 12 L9.5 17 Z" fill="#fff"/></svg>`;
 const STOP = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--stop-muted)"/><rect x="7.5" y="7.5" width="9" height="9" rx="1" fill="#fff"/></svg>`;
+const battIcon = pct => `<svg viewBox="0 0 22 12" width="22" height="12"><rect x="0.75" y="0.75" width="18" height="10.5" rx="1.5" fill="none" stroke="var(--cyan)" stroke-width="1.5"/><rect x="19.5" y="3.5" width="2" height="5" rx="0.5" fill="var(--cyan)"/><rect x="2.5" y="2.5" width="${(14.5 * pct / 100).toFixed(2)}" height="7" fill="var(--cyan)"/></svg>`;
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3 L21 12 L5 21 Z" fill="#fff"/></svg>`;
 
 const ALPHA = {
@@ -299,7 +306,7 @@ function go(m) { mode = m; if (m === 'clock') chosen = false; render(); }
 
 function render() {
   let h = '';
-  if (mode !== 'clock') h += `<div class="top"><span id="tclock"></span><span class="date" id="tdate"></span><span class="count" id="tcount"></span></div>`;
+  if (mode !== 'clock') h += `<div class="top"><span class="lead"><span id="tclock"></span><span class="batt" id="tbatt"></span></span><span class="date" id="tdate"></span><span class="count" id="tcount"></span></div>`;
 
   if (mode === 'clock') {
     h += `<div class="top"><span class="date" id="tdate"></span></div>`;
@@ -356,6 +363,10 @@ function update() {
   if (el('tclock') && el('tclock').dataset.t !== hhmm(now)) {
     el('tclock').dataset.t = hhmm(now);
     el('tclock').innerHTML = nums(hhmm(now), 22);
+  }
+  if (el('tbatt') && el('tbatt').dataset.t !== String(battery)) {
+    el('tbatt').dataset.t = battery;
+    el('tbatt').innerHTML = battIcon(battery) + nums(`${battery}%`, 16, '--cyan');
   }
   const count = mmss(run ? run.cfg.duration - run.t : chosen ? cfg.duration : 0).padStart(5, '0');
   if (el('tcount') && el('tcount').dataset.t !== count) {
@@ -450,6 +461,7 @@ screen.addEventListener('click', e => {
 });
 
 $('#scale').addEventListener('change', e => setScale(+e.target.value));
+$('#battery').addEventListener('input', e => { battery = +e.target.value; $('#battval').textContent = battery + '%'; });
 $('#speed').addEventListener('change', e => { speed = +e.target.value; });
 $('#clearmem').addEventListener('click', () => {
   mem = Array(MEMORIES).fill(null);
