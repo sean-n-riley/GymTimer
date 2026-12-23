@@ -71,6 +71,8 @@ VIEWS = [
     ("gymtimer_cover.stl", "cover-front.png", (0.35, 0.9, 1.0), (0, 1, 0)),
     ("gymtimer_cover.stl", "cover-back.png", (0.35, 0.9, -1.0), (0, -1, 0)),
     ("gymtimer_tray.stl", "tray.png", (0.45, 0.9, -1.1), (0, 0, 1)),
+    ("gymtimer_tray.stl", "tray-end.png", (-1.0, -0.5, -0.6), (0, 0, 1)),
+    ("gymtimer_tray.stl", "tray-under.png", (0.45, 0.9, 1.1), (0, 0, 1)),
     ("gymtimer_stand.stl", "stand.png", (0.8, 1.6, -0.9), (0, 0, 1)),
 ]
 

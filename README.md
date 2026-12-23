@@ -192,7 +192,7 @@ Memories are stored in the browser, so they survive a page reload.
 
 ## Case
 
-Two printed parts and four screws. The screws go through the cover and the display's own mounting holes into heat-set inserts in the tray. The cover's front skin hides the board and the edges of the glass, so only the screen shows. The battery, speaker and stylus sit in the tray behind the display. Click a part name to turn the model in GitHub's 3D viewer.
+Two printed parts and four screws. The screws go through the cover and the display's own mounting holes into heat-set inserts in the tray. The cover's front skin hides the board and the edges of the glass, so only the screen shows. The battery and speaker sit in the tray behind the display, and the stylus clips into a groove in the underside. Click a part name to turn the model in GitHub's 3D viewer.
 
 <table>
   <tr>
@@ -209,6 +209,16 @@ Two printed parts and four screws. The screws go through the cover and the displ
     <td align="center">
       <img src="docs/case/tray.png" alt="Tray" width="360"><br>
       <a href="case/gymtimer_tray.stl"><b>Tray</b></a>
+    </td>
+    <td align="center">
+      <img src="docs/case/tray-end.png" alt="Tray, switch end" width="360"><br>
+      <a href="case/gymtimer_tray.stl"><b>Tray</b></a> (USB-C and power switch end)
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/case/tray-under.png" alt="Tray, underside" width="360"><br>
+      <a href="case/gymtimer_tray.stl"><b>Tray</b></a> (underside, stylus groove)
     </td>
     <td align="center">
       <img src="docs/case/stand.png" alt="Desk stand" width="360"><br>
@@ -230,15 +240,15 @@ Assembled, the case is 107.5 x 61.5 x 26.7 mm.
 **Assembly**
 
 1. Melt the inserts into the four corner bosses of the tray.
-2. Fit the power switch in the end wall next to the stylus hole and wire it into the battery lead. With the switch off the battery does not charge either.
-3. Put the battery in the top of the tray, the speaker (cone down) in its corner fences over the grille, and plug both into the display.
+2. Fit the power switch in the USB-C end wall, above the USB-C opening, and wire it into the battery lead. With the switch off the battery does not charge either.
+3. Put the battery in the top of the tray at the USB-C end, the speaker (cone down) in its corner fences over the grille at the stylus end, and plug both into the display.
 4. Lay the display face up on the bosses, with the USB-C port at the tray's opening.
 5. Put the cover on and screw it down through the display's corner holes.
-6. The stylus slides into the hole in the end of the tray, away from the USB-C port, with its head upright so it drops into the slot and sits flush.
+6. Press the stylus into the groove in the underside, with its head in the pocket at the USB-C end. Lift it out with a fingernail in the scoop beside the head.
 
 The desk stand holds the case leaning back at 15 degrees. Stand the case on its long bottom edge in the slot.
 
-`case/make_case.py` builds the STLs and checks that the display, battery, speaker and stylus fit. `case/render_views.py` makes the pictures above. Both need `trimesh` and `manifold3d`.
+`case/make_case.py` builds the STLs and checks that the display, battery, speaker, switch and stylus fit. `case/render_views.py` makes the pictures above. Both need `trimesh` and `manifold3d`.
 
 ## Repository layout
 
