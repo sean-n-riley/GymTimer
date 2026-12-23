@@ -192,7 +192,7 @@ Memories are stored in the browser, so they survive a page reload.
 
 ## Case
 
-Two printed parts and four screws. The screws go through the cover and the display's own mounting holes into heat-set inserts in the tray. The cover's front skin hides the board and the edges of the glass, so only the screen shows. The battery and speaker sit in the tray behind the display, and the stylus clips into a groove in the underside. Click a part name to turn the model in GitHub's 3D viewer.
+Two printed parts and four screws. The screws go through the cover and the display's own mounting holes into heat-set inserts in the tray. The cover's front skin hides the board and the edges of the glass, so only the screen shows. The battery and speaker sit in the tray behind the display, and the stylus slides into the end of the tray just above the floor. Click a part name to turn the model in GitHub's 3D viewer.
 
 <table>
   <tr>
@@ -218,7 +218,7 @@ Two printed parts and four screws. The screws go through the cover and the displ
   <tr>
     <td align="center">
       <img src="docs/case/tray-under.png" alt="Tray, underside" width="360"><br>
-      <a href="case/gymtimer_tray.stl"><b>Tray</b></a> (underside, stylus groove)
+      <a href="case/gymtimer_tray.stl"><b>Tray</b></a> (underside)
     </td>
     <td align="center">
       <img src="docs/case/stand.png" alt="Desk stand" width="360"><br>
@@ -240,11 +240,11 @@ Assembled, the case is 107.5 x 61.5 x 26.7 mm.
 **Assembly**
 
 1. Melt the inserts into the four corner bosses of the tray.
-2. Fit the power switch in the USB-C end wall, above the USB-C opening, and wire it into the battery lead. With the switch off the battery does not charge either.
+2. Fit the power switch in the USB-C end wall, beside the USB-C opening, and wire it into the battery lead. With the switch off the battery does not charge either.
 3. Put the battery in the top of the tray at the USB-C end, the speaker (cone down) in its corner fences over the grille at the stylus end, and plug both into the display.
 4. Lay the display face up on the bosses, with the USB-C port at the tray's opening.
 5. Put the cover on and screw it down through the display's corner holes.
-6. Press the stylus into the groove in the underside, with its head in the pocket at the USB-C end. Lift it out with a fingernail in the scoop beside the head.
+6. Slide the stylus into the hole in the end of the tray away from the USB-C port, with its head upright. The head's slot is open underneath, so grip the head from below to pull it out.
 
 The desk stand holds the case leaning back at 15 degrees. Stand the case on its long bottom edge in the slot.
 

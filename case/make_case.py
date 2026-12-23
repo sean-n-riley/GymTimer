@@ -55,15 +55,16 @@ FENCE_H = 3.0
 GRILLE_D = 2.2
 GRILLE_PITCH = 3.2
 
-# Stylus 88 mm long, 5 mm shaft, head about 12 mm long and 8 mm wide. It snaps into a groove in the
-# underside of the tray; the head lies in a pocket with a finger scoop to lift it out.
+# Stylus 88 mm long, 5 mm shaft, head about 12 mm long and 8 mm wide. It slides into a bore just inside
+# the floor from the end wall; the head slot is open to the end and to the underside, so the head can be
+# gripped from below. Nothing opens into the inside of the case.
 STYLUS_TOTAL = 88.0
 STYLUS_Y = -15.0
-GROOVE_D = 5.3        # shaft 5.0
-GROOVE_MOUTH = 4.4    # narrower than the shaft, so it snaps in
-HEAD_W = 8.6
+STYLUS_BORE = 5.8
+BORE_SKIN = 1.1       # floor left under the bore
+HEAD_W = 9.6          # head slot height (head upright)
+HEAD_T = 6.2
 HEAD_LEN = 12.5
-POCKET_DEPTH = 5.0
 HOUSING_T = 1.2
 
 # Power switch, same cut-out as the Halehound case: 7 x 4 slot, two 2 mm screw holes 15.25 apart,
@@ -77,7 +78,7 @@ SW_PLATE_H = 5.75
 SW_PLATE_DEPTH = 1.0
 SW_PAD = 1.5
 SW_BODY = 7.0          # switch body depth behind its plate
-SW_Y = 0.0
+SW_Y = 9.9            # beside the USB-C opening, as far over as the corner boss allows
 
 STAND_TILT = 15.0
 STAND_BASE = 3.0
@@ -168,11 +169,9 @@ def tray_layout():
 
 
 def stylus_layout():
-    xs0 = end_x + USB_SIDE * (WALL + 2.5)          # tip end of the groove
-    xs1 = xs0 + USB_SIDE * (STYLUS_TOTAL + 1.0)     # outer end of the head pocket
-    xh0 = xs1 - USB_SIDE * HEAD_LEN                  # where the head pocket starts
-    zc = total_t - np.sqrt((GROOVE_D / 2) ** 2 - (GROOVE_MOUTH / 2) ** 2)
-    return xs0, xs1, xh0, zc
+    zc = total_t - BORE_SKIN - STYLUS_BORE / 2
+    depth = STYLUS_TOTAL + 1.5
+    return zc, depth
 
 
 def tray():
@@ -186,18 +185,17 @@ def tray():
 
     bat_x0, bat_x1, bat_y0, bat_y1, spk_x0, spk_x1, spk_y0, spk_y1, sz = tray_layout()
 
-    # stylus: snap-in groove in the underside, head pocket and finger scoop towards the USB-C end
-    xs0, xs1, xh0, zc = stylus_layout()
-    r = GROOVE_D / 2
-    hw = r + HOUSING_T
-    part = part + span(xs0 - USB_SIDE, xh0, STYLUS_Y - hw, STYLUS_Y + hw, zc - r - HOUSING_T, zf + 0.01)
-    part = part + span(xh0 - USB_SIDE, xs1 + USB_SIDE, STYLUS_Y - HEAD_W / 2 - 1.0, STYLUS_Y + HEAD_W / 2 + 1.0,
-                       total_t - POCKET_DEPTH - HOUSING_T, zf + 0.01)
-    part = part - cyl_x(abs(xh0 - xs0) + 0.5, GROOVE_D, min(xs0, xh0 + USB_SIDE * 0.5), STYLUS_Y, zc)
-    part = part - span(xs0, xh0, STYLUS_Y - GROOVE_MOUTH / 2, STYLUS_Y + GROOVE_MOUTH / 2, zc, total_t + 1)
-    part = part - span(xh0, xs1, STYLUS_Y - HEAD_W / 2, STYLUS_Y + HEAD_W / 2, total_t - POCKET_DEPTH, total_t + 1)
-    sx = (xh0 + xs1) / 2
-    part = part - Manifold.cylinder(HEAD_W + 2.8, 5.0, 5.0, 48).rotate((90, 0, 0)).translate((sx, STYLUS_Y + HEAD_W / 2 + 1.4, total_t + 3.5))
+    # stylus: slide-in bore from the stylus end wall, head slot open to the end and the underside
+    zc, depth = stylus_layout()
+    shaft_in = zc - STYLUS_BORE / 2 - HOUSING_T
+    head_in = zc - HEAD_W / 2 - HOUSING_T
+    part = part + span(end_x, end_x + USB_SIDE * (depth + HOUSING_T), STYLUS_Y - STYLUS_BORE / 2 - HOUSING_T,
+                       STYLUS_Y + STYLUS_BORE / 2 + HOUSING_T, shaft_in, zf + 0.01)
+    part = part + span(end_x, end_x + USB_SIDE * (HEAD_LEN + HOUSING_T), STYLUS_Y - HEAD_T / 2 - HOUSING_T,
+                       STYLUS_Y + HEAD_T / 2 + HOUSING_T, head_in, zf + 0.01)
+    part = part - cyl_x(depth + 1, STYLUS_BORE, min(end_x - USB_SIDE, end_x + USB_SIDE * depth), STYLUS_Y, zc)
+    part = part - span(end_x - USB_SIDE, end_x + USB_SIDE * HEAD_LEN, STYLUS_Y - HEAD_T / 2, STYLUS_Y + HEAD_T / 2,
+                       zc - HEAD_W / 2, total_t + 1)
 
     # power switch in the USB-C end wall, above the USB-C opening
     inward = -USB_SIDE
@@ -271,14 +269,14 @@ def check(parts):
     smd = box(PCB_W, PCB_H, SMD, z0=z_mid + PCB_T)
     for x, y in holes:
         smd = smd - cyl_z(SMD + 2, BOSS_D + 0.4, x, y, z_mid)
-    xs0, xs1, xh0, zc = stylus_layout()
+    zc, depth = stylus_layout()
     dummies = {
         "glass": box(GLASS_W, GLASS_H, STACK, z0=SKIN),
         "pcb": box(PCB_W, PCB_H, PCB_T, z0=z_mid),
         "smd": smd,
         "battery": span(min(bat_x0, bat_x1) + 0.3, max(bat_x0, bat_x1) - 0.3, bat_y0 + 0.3, bat_y1 - 0.3, zf - 10.0, zf),
         "speaker": span(min(spk_x0, spk_x1) + 0.2, max(spk_x0, spk_x1) - 0.2, spk_y0 + 0.2, spk_y1 - 0.2, zf - 6.8, zf),
-        "stylus": cyl_x(abs(xh0 - xs0) - 0.6, 5.0, min(xs0, xh0) + 0.3, STYLUS_Y, zc),
+        "stylus": cyl_x(STYLUS_TOTAL - HEAD_LEN - 1, 5.0, min(end_x + USB_SIDE * HEAD_LEN, end_x + USB_SIDE * (STYLUS_TOTAL - 1)), STYLUS_Y, zc),
         "switch": span(usb_x - USB_SIDE * (WALL + SW_PAD - SW_PLATE_DEPTH + 0.2), usb_x - USB_SIDE * (WALL + SW_PAD - SW_PLATE_DEPTH + SW_BODY),
                        SW_Y - 6.0, SW_Y + 6.0, z_smd + 1.0, z_smd + 0.5 + SW_PLATE_H - 0.5),
     }
