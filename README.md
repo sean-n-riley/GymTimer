@@ -197,31 +197,31 @@ Two printed parts and four screws. The screws go through the cover and the displ
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/case/cover-front.png" alt="Cover, front" width="360"><br>
+      <img src="docs/case/cover-front-r2.png" alt="Cover, front" width="360"><br>
       <a href="case/gymtimer_cover.stl"><b>Cover</b></a> (front)
     </td>
     <td align="center" width="50%">
-      <img src="docs/case/cover-back.png" alt="Cover, back" width="360"><br>
+      <img src="docs/case/cover-back-r2.png" alt="Cover, back" width="360"><br>
       <a href="case/gymtimer_cover.stl"><b>Cover</b></a> (back, glass pocket)
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="docs/case/tray.png" alt="Tray" width="360"><br>
+      <img src="docs/case/tray-r2.png" alt="Tray" width="360"><br>
       <a href="case/gymtimer_tray.stl"><b>Tray</b></a>
     </td>
     <td align="center">
-      <img src="docs/case/tray-end.png" alt="Tray, switch end" width="360"><br>
+      <img src="docs/case/tray-end-r2.png" alt="Tray, switch end" width="360"><br>
       <a href="case/gymtimer_tray.stl"><b>Tray</b></a> (USB-C and power switch end)
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="docs/case/tray-under.png" alt="Tray, underside" width="360"><br>
+      <img src="docs/case/tray-under-r2.png" alt="Tray, underside" width="360"><br>
       <a href="case/gymtimer_tray.stl"><b>Tray</b></a> (underside)
     </td>
     <td align="center">
-      <img src="docs/case/stand.png" alt="Desk stand" width="360"><br>
+      <img src="docs/case/stand-r2.png" alt="Desk stand" width="360"><br>
       <a href="case/gymtimer_stand.stl"><b>Desk stand</b></a>
     </td>
   </tr>

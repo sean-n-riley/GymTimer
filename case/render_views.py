@@ -6,6 +6,7 @@ from PIL import Image
 
 HERE = Path(__file__).parent
 OUT = HERE.parent / "docs" / "case"
+REV = "r2"   # bump when the case changes, so GitHub and browsers do not show cached pictures
 SIZE = 900
 SS = 2
 BG = (255, 255, 255)
@@ -79,5 +80,5 @@ VIEWS = [
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for stl, png, direction, up in VIEWS:
-        render(trimesh.load(HERE / stl), direction, up).save(OUT / png)
-        print(png)
+        render(trimesh.load(HERE / stl), direction, up).save(OUT / png.replace(".png", f"-{REV}.png"))
+        print(png.replace(".png", f"-{REV}.png"))
