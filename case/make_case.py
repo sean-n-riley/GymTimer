@@ -24,12 +24,12 @@ WINDOW_H = 50.0
 WINDOW_SHIFT = 2.35   # active area sits 2.35 mm further from the USB end than the PCB centre
 USB_SIDE = 1          # +1: USB-C at +X end, -1: at -X end
 
-CLEARANCE = 0.3
+CLEARANCE = 0.5
 WALL = 2.5
 CORNER_R = 4.0
 SKIN = 1.6            # cover front skin
-GLASS_FIT = 0.4
-GLASS_GAP = 0.1
+GLASS_FIT = 0.6
+GLASS_GAP = 0.3
 CHAMFER = 1.0
 
 SCREW_D = 3.4
@@ -45,7 +45,7 @@ USB_W = 13.0
 USB_H = 7.0
 
 FLOOR = 2.0
-BAT_SPACE = 10.6      # battery is 10 mm thick
+BAT_SPACE = 11.5      # battery is 10 mm thick, plus its leads
 
 # Battery 68 x 37 x 10, speaker Waveshare 2030 type B 30 x 20 x 6.8 (cone towards the floor)
 BAT_L, BAT_W = 68.0, 37.0
@@ -55,14 +55,25 @@ FENCE_H = 3.0
 GRILLE_D = 2.2
 GRILLE_PITCH = 3.2
 
-# Stylus 88 mm long, 5 mm shaft, 8 mm wide head
-STYLUS_BORE = 5.6
-STYLUS_GRIP = 5.2
-STYLUS_LEN = 82.0
-STYLUS_Y = -14.5
-HEAD_W = 8.8
-HEAD_T = 4.6
-HEAD_DEPTH_IN = 8.0
+# Stylus 88 mm long, 5 mm shaft, head about 12 mm long and 8 mm wide (inserted with the head upright)
+STYLUS_TOTAL = 88.0
+STYLUS_BORE = 5.8
+STYLUS_Y = -15.0
+HEAD_W = 9.6
+HEAD_T = 6.2
+HEAD_LEN = 12.5
+
+# Power switch, same cut-out as the Halehound case: 7 x 4 slot, two 2 mm screw holes 15.25 apart,
+# 19.6 x 5.75 recess 1 mm deep on the inside for the switch plate
+SW_SLOT_W = 7.0
+SW_SLOT_H = 4.0
+SW_HOLE_D = 2.0
+SW_HOLE_PITCH = 15.25
+SW_PLATE_W = 19.6
+SW_PLATE_H = 5.75
+SW_PLATE_DEPTH = 1.0
+SW_PAD = 1.5
+SW_Y = 6.0
 
 STAND_TILT = 15.0
 STAND_BASE = 3.0
@@ -161,18 +172,25 @@ def tray():
 
     bat_x0, bat_x1, bat_y0, bat_y1, spk_x0, spk_x1, spk_y0, spk_y1, sz = tray_layout()
 
-    # stylus: bore in a block along the lower edge, opening in the end wall away from the USB-C port
-    bx_in = end_x + USB_SIDE * (WALL + STYLUS_LEN + 1.5)
-    block = span(end_x, bx_in, STYLUS_Y - 4.0, STYLUS_Y + 4.0, sz - 4.0, zf + 0.01)
+    # stylus: bore in a block along the lower edge, opening in the end wall away from the USB-C port;
+    # the head drops into a slot so the stylus sits flush
+    depth = STYLUS_TOTAL + 1.5
+    block = span(end_x, end_x + USB_SIDE * (depth + 1.5), STYLUS_Y - 4.0, STYLUS_Y + 4.0, sz - 4.0, zf + 0.01)
     part = part + block
-    bore0 = min(end_x - USB_SIDE, end_x + USB_SIDE * STYLUS_LEN)
-    part = part - cyl_x(STYLUS_LEN + 1, STYLUS_BORE, bore0, STYLUS_Y, sz)
-    gx = end_x + USB_SIDE * (WALL + HEAD_DEPTH_IN + 6)
-    g0 = min(gx, gx + 2 * USB_SIDE)
-    ring = cyl_x(2, STYLUS_BORE + 1, g0, STYLUS_Y, sz) - cyl_x(4, STYLUS_GRIP, g0 - 1, STYLUS_Y, sz)
-    part = part + (ring ^ block)
-    part = part - span(end_x - USB_SIDE, end_x + USB_SIDE * HEAD_DEPTH_IN, STYLUS_Y - HEAD_T / 2, STYLUS_Y + HEAD_T / 2,
+    part = part - cyl_x(depth + 1, STYLUS_BORE, min(end_x - USB_SIDE, end_x + USB_SIDE * depth), STYLUS_Y, sz)
+    part = part - span(end_x - USB_SIDE, end_x + USB_SIDE * HEAD_LEN, STYLUS_Y - HEAD_T / 2, STYLUS_Y + HEAD_T / 2,
                        sz - HEAD_W / 2, sz + HEAD_W / 2)
+
+    # power switch in the same end wall
+    wall_in = end_x + USB_SIDE * WALL
+    swz = z_smd + 0.5 + SW_PLATE_H / 2
+    part = part + span(wall_in - USB_SIDE * 0.01, wall_in + USB_SIDE * SW_PAD, SW_Y - 12, SW_Y + 12, swz - SW_PLATE_H / 2 - 0.3, zf + 0.01)
+    face = wall_in + USB_SIDE * SW_PAD
+    part = part - span(face + USB_SIDE * 0.01, face - USB_SIDE * SW_PLATE_DEPTH, SW_Y - SW_PLATE_W / 2, SW_Y + SW_PLATE_W / 2,
+                       swz - SW_PLATE_H / 2, swz + SW_PLATE_H / 2)
+    part = part - span(end_x - USB_SIDE, face + USB_SIDE, SW_Y - SW_SLOT_W / 2, SW_Y + SW_SLOT_W / 2, swz - SW_SLOT_H / 2, swz + SW_SLOT_H / 2)
+    for dy in (-SW_HOLE_PITCH / 2, SW_HOLE_PITCH / 2):
+        part = part - cyl_x(WALL + SW_PAD + 2, SW_HOLE_D, min(end_x - USB_SIDE, face + USB_SIDE), SW_Y + dy, swz, 24)
 
     # battery: rib along its lower edge
     mid = (bat_x0 + bat_x1) / 2
@@ -234,14 +252,16 @@ def check(parts):
     smd = box(PCB_W, PCB_H, SMD, z0=z_mid + PCB_T)
     for x, y in holes:
         smd = smd - cyl_z(SMD + 2, BOSS_D + 0.4, x, y, z_mid)
-    s0 = min(end_x + USB_SIDE * HEAD_DEPTH_IN, end_x + USB_SIDE * STYLUS_LEN)
+    s0 = min(end_x + USB_SIDE * HEAD_LEN, end_x + USB_SIDE * (STYLUS_TOTAL - 0.5))
     dummies = {
         "glass": box(GLASS_W, GLASS_H, STACK, z0=SKIN),
         "pcb": box(PCB_W, PCB_H, PCB_T, z0=z_mid),
         "smd": smd,
         "battery": span(bat_x0 + 0.3 * USB_SIDE, bat_x1 - 0.3 * USB_SIDE, bat_y0 + 0.3, bat_y1 - 0.3, zf - 10.0, zf),
         "speaker": span(spk_x0 + 0.2 * USB_SIDE, spk_x1 - 0.2 * USB_SIDE, spk_y0 + 0.2, spk_y1 - 0.2, zf - 6.8, zf),
-        "stylus": cyl_x(STYLUS_LEN - HEAD_DEPTH_IN - 1, 5.0, s0, STYLUS_Y, sz),
+        "stylus": cyl_x(STYLUS_TOTAL - HEAD_LEN - 1, 5.0, s0, STYLUS_Y, sz),
+        "switch": span(end_x + USB_SIDE * (WALL + SW_PAD - SW_PLATE_DEPTH + 0.2), end_x + USB_SIDE * (WALL + SW_PAD + 7.0),
+                       SW_Y - 6.0, SW_Y + 6.0, z_smd + 1.0, z_smd + 0.5 + SW_PLATE_H - 0.5),
     }
     for name, d in dummies.items():
         for pname, p in parts.items():

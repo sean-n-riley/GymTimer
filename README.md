@@ -219,21 +219,22 @@ Two printed parts and four screws. The screws go through the cover and the displ
 
 | Part | Size | Print |
 |---|---|---|
-| Cover | 107.1 x 61.1 x 5.9 mm | Front face down |
-| Tray | 107.1 x 61.1 x 19.7 mm | Floor down |
-| Desk stand | 77.1 x 40.2 x 23 mm | Flat side down |
+| Cover | 107.5 x 61.5 x 6.1 mm | Front face down |
+| Tray | 107.5 x 61.5 x 20.6 mm | Floor down |
+| Desk stand | 77.5 x 41.3 x 23 mm | Flat side down |
 
-Assembled, the case is 107.1 x 61.1 x 25.6 mm.
+Assembled, the case is 107.5 x 61.5 x 26.7 mm.
 
-**What else you need:** 4 Ruthex RX-M3S x 4.0 heat-set inserts and 4 M3 x 10 screws.
+**What else you need:** 4 Ruthex RX-M3S x 4.0 heat-set inserts, 4 M3 x 10 screws, and a slide switch with a 15.25 mm screw pitch (the same cut-out as the "3.5 CYD Case for Halehound") with its two screws.
 
 **Assembly**
 
 1. Melt the inserts into the four corner bosses of the tray.
-2. Put the battery in the top of the tray, the speaker (cone down) in its corner fences over the grille, and plug both into the display.
-3. Lay the display face up on the bosses, with the USB-C port at the tray's opening.
-4. Put the cover on and screw it down through the display's corner holes.
-5. The stylus slides into the hole in the end of the tray, away from the USB-C port.
+2. Fit the power switch in the end wall next to the stylus hole and wire it into the battery lead. With the switch off the battery does not charge either.
+3. Put the battery in the top of the tray, the speaker (cone down) in its corner fences over the grille, and plug both into the display.
+4. Lay the display face up on the bosses, with the USB-C port at the tray's opening.
+5. Put the cover on and screw it down through the display's corner holes.
+6. The stylus slides into the hole in the end of the tray, away from the USB-C port, with its head upright so it drops into the slot and sits flush.
 
 The desk stand holds the case leaning back at 15 degrees. Stand the case on its long bottom edge in the slot.
 
