@@ -5,13 +5,14 @@
 GymTimer sits on the wall or a shelf as a big red digital clock. Tap the cog, pick a workout, press play, and it counts you through every work and rest period with a buzzer to call the start of each round.
 
 <p align="center">
-  <img src="docs/screenshots/01-clock.png" alt="Clock screen" width="480">
+  <img src="docs/build/01-clock.jpeg" alt="The finished GymTimer showing the clock" width="600">
 </p>
 
-> **Status:** design stage. The screen design lives in a browser mock (`mock/index.html`). Firmware and the 3D-printed box come next.
+> **Status:** built. The firmware runs on the display, and the printed case holds the display, battery, speaker, power switch and stylus. See [The finished build](#the-finished-build).
 
 ## Contents
 
+- [The finished build](#the-finished-build)
 - [At a glance](#at-a-glance)
 - [Screens](#screens)
 - [How a workout runs](#how-a-workout-runs)
@@ -21,6 +22,42 @@ GymTimer sits on the wall or a shelf as a big red digital clock. Tap the cog, pi
 - [Hardware](#hardware)
 - [Case](#case)
 - [Repository layout](#repository-layout)
+
+## The finished build
+
+<table>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/build/01-clock.jpeg" alt="Front, showing the clock" width="600"><br>
+      <b>Front</b><br>
+      <sub>The clock screen, with the battery level top left. Only the screen shows through the cover.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/build/02-usb-and-switch.jpeg" alt="USB-C port and power switch" width="300"><br>
+      <b>USB-C end</b><br>
+      <sub>The USB-C port for charging and flashing, with the power switch beside it.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/build/03-back.jpeg" alt="Back of the case" width="300"><br>
+      <b>Back</b><br>
+      <sub>The speaker grille, and the stylus head in its slot at the end.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/build/04-inside.jpeg" alt="Inside the tray and the display in its cover" width="300"><br>
+      <b>Inside</b><br>
+      <sub>The battery and switch in the tray, the stylus bore along the side, and the display sitting in the cover.</sub>
+    </td>
+    <td align="center">
+      <img src="docs/build/05-inside-2.jpeg" alt="Tray, display, inserts and screws" width="300"><br>
+      <b>Parts</b><br>
+      <sub>The tray with the battery, the display in the cover, the heat-set inserts and the four M3 screws.</sub>
+    </td>
+  </tr>
+</table>
 
 ## At a glance
 
@@ -257,6 +294,7 @@ The desk stand holds the case leaning back at 15 degrees. Stand the case on its 
 | `mock/` | Browser mock of the screen |
 | `docs/screenshots/` | Screenshots used in this README |
 | `docs/parts/` | Photos of the hardware parts |
-| `firmware/` | PlatformIO project (to come) |
+| `docs/build/` | Photos of the finished GymTimer |
+| `firmware/` | PlatformIO project for the display |
 | `case/` | 3D-printed case: STLs and the scripts that build them |
 | `docs/case/` | Pictures of the case parts used in this README |
