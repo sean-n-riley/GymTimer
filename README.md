@@ -5,7 +5,7 @@
 GymTimer sits on the wall or a shelf as a big red digital clock. Tap the cog, pick a workout, press play, and it counts you through every work and rest period with a buzzer to call the start of each round.
 
 <p align="center">
-  <img src="docs/build/01-clock.jpeg" alt="The finished GymTimer showing the clock" width="600">
+  <img src="docs/build/case-front.png" alt="The finished GymTimer showing the clock" width="600">
 </p>
 
 > **Status:** built. The firmware runs on the display, and the printed case holds the display, battery, speaker, power switch and stylus. See [The finished build](#the-finished-build).
@@ -28,33 +28,28 @@ GymTimer sits on the wall or a shelf as a big red digital clock. Tap the cog, pi
 <table>
   <tr>
     <td align="center" colspan="2">
-      <img src="docs/build/01-clock.jpeg" alt="Front, showing the clock" width="600"><br>
+      <img src="docs/build/case-front.png" alt="Front, showing the clock" width="600"><br>
       <b>Front</b><br>
       <sub>The clock screen, with the battery level top left. Only the screen shows through the cover.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/build/02-usb-and-switch.jpeg" alt="USB-C port and power switch" width="300"><br>
+      <img src="docs/build/case-side.png" alt="USB-C port and power switch" width="300"><br>
       <b>USB-C end</b><br>
       <sub>The USB-C port for charging and flashing, with the power switch beside it.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/build/03-back.jpeg" alt="Back of the case" width="300"><br>
+      <img src="docs/build/case-back.png" alt="Back of the case" width="300"><br>
       <b>Back</b><br>
       <sub>The speaker grille, and the stylus head in its slot at the end.</sub>
     </td>
   </tr>
   <tr>
-    <td align="center">
-      <img src="docs/build/04-inside.jpeg" alt="Inside the tray and the display in its cover" width="300"><br>
+    <td align="center" colspan="2">
+      <img src="docs/build/case-assembly.png" alt="Display in the cover, and the tray with battery, switch and speaker grille" width="600"><br>
       <b>Inside</b><br>
-      <sub>The battery and switch in the tray, the stylus bore along the side, and the display sitting in the cover.</sub>
-    </td>
-    <td align="center">
-      <img src="docs/build/05-inside-2.jpeg" alt="Tray, display, inserts and screws" width="300"><br>
-      <b>Parts</b><br>
-      <sub>The tray with the battery, the display in the cover, the heat-set inserts and the four M3 screws.</sub>
+      <sub>The display sits in the cover; the tray holds the battery, power switch and speaker, with the stylus bore along the bottom. Four M3 screws go into the heat-set inserts in the corner bosses.</sub>
     </td>
   </tr>
 </table>
